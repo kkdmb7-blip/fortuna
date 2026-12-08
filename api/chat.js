@@ -530,21 +530,27 @@ export default async function handler(req, res) {
     const rulesBlock = '';
 
     // ── 대화 히스토리 최근 10개 제한 + 요약 처리 ─────────────
+    /* 오래된 대화는 짧게 줄여 앞에 붙인다 (2026-12-08 고침).
+       예전엔 사용자 말만 80자씩 남기고 포르투나가 한 답은 전부 버려서, AI가 자기가 이미 한 말을 몰라
+       같은 이야기를 되풀이했다. 이제 양쪽 말을 다 남기고, 최근 부분은 항상 사용자 말로 시작하게 자른다. */
     const HISTORY_LIMIT = 10;
-    let trimmedMessages = messages;
-    if (Array.isArray(messages) && messages.length > HISTORY_LIMIT) {
-      const older = messages.slice(0, messages.length - HISTORY_LIMIT);
-      const recent = messages.slice(messages.length - HISTORY_LIMIT);
+    const msgText = m => (typeof m.content === 'string' ? m.content : '')
+      .replace(/\[CTX\][\s\S]*?(\[\/CTX\]|$)/g, '').replace(/\[CARD\][^\n]*/g, '').replace(/\s+/g, ' ').trim();
+    let trimmedMessages = messages.filter(m => msgText(m) || typeof m.content !== 'string'); // 빈 메시지는 API가 거절한다
+    if (trimmedMessages.length > HISTORY_LIMIT) {
+      let cut = trimmedMessages.length - HISTORY_LIMIT;
+      while (cut < trimmedMessages.length - 1 && trimmedMessages[cut].role !== 'user') cut++;
+      const older = trimmedMessages.slice(0, cut);
+      const recent = trimmedMessages.slice(cut);
       const summaryLines = older
-        .filter(m => m.role === 'user')
-        .map(m => typeof m.content === 'string' ? m.content.slice(0, 80) : '')
-        .filter(Boolean)
-        .join(' / ');
+        .map(m => `${m.role === 'user' ? '사용자' : '포르투나'}: ${msgText(m).slice(0, m.role === 'user' ? 100 : 160)}`)
+        .filter(l => !/:\s*$/.test(l))
+        .join('\n');
       const summaryMsg = {
         role: 'user',
-        content: `[이전 대화 요약 (${older.length}개)] ${summaryLines}`
+        content: `[앞선 대화 요약 — 이미 나눈 이야기. 같은 말을 되풀이하지 말 것]\n${summaryLines}`
       };
-      const summaryAck = { role: 'assistant', content: '이전 대화 내용을 파악했습니다. 계속 진행하겠습니다.' };
+      const summaryAck = { role: 'assistant', content: '앞에서 나눈 이야기를 기억하고 이어서 답할게요.' };
       trimmedMessages = [summaryMsg, summaryAck, ...recent];
     }
 
@@ -552,7 +558,7 @@ export default async function handler(req, res) {
     const enrichedSystem = (mode === 'raw')
       ? (system_prompt || '')
       : ((system_prompt || '')
-          + `\n\n[시스템 자동 주입 - 현재 기준값]\n오늘: ${todayKST}\n내일: ${tomorrowKST} (향후 일진 표 첫 번째 줄)\n오늘 일진은 위 【절대 규칙】의 값을 사용, 표의 첫 줄과 혼동 금지`
+          + `\n\n[시스템 자동 주입 - 현재 기준값]\n오늘: ${todayKST}\n내일: ${tomorrowKST} (향후 일진 표 첫 번째 줄)\n오늘 일진은 위 데이터에 적힌 오늘 일진 값을 사용, 향후 일진 표의 첫 줄(내일)과 혼동 금지`
           + modeAppend);
 
     // 프롬프트 캐싱: system + 마지막 user 메시지에 cache_control 적용
