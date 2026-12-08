@@ -583,6 +583,8 @@ export default async function handler(req, res) {
         // Sonnet 5.5 는 기본으로 '생각'을 켜서 max_tokens 를 생각에 써 버림(짧은 답이 빈 글로 옴) → 끈다.
         // 이 모델은 {type:'disabled'} 대신 'between_tools' 로 끈다 (다른 모델에 보내면 400).
         ...(chatModel.startsWith('claude-sonnet-5-5') ? { thinking: { type: 'between_tools' } } : {}),
+        // Haiku 5.5 는 생각을 길게 해서 18초 넘게 걸리기도 함 → 채팅은 생각 깊이 '낮음'(빠르고 쌈)
+        ...(chatModel.startsWith('claude-haiku-5') ? { output_config: { effort: process.env.CHAT_EFFORT || 'low' } } : {}),
         system: systemForAPI,
         messages: messagesForAPI,
       })
