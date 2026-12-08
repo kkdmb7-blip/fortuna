@@ -564,10 +564,11 @@ export default async function handler(req, res) {
       return m;
     });
 
-    // 모델: 돈을 낸 리포트·정밀분석(사용권 있는 호출)만 Sonnet 5.5, 일반 채팅·무료는 Haiku 4.5 (2026-12-08)
-    // 채팅 모델은 사장님이 비교 뒤 정하기로 해서 그대로 둔다.
+    // 모델: 돈을 낸 리포트·정밀분석(사용권 있는 호출)만 Sonnet 5.5
     const PAID_MODEL = process.env.PAID_REPORT_MODEL || 'claude-sonnet-5-5';
-    const chatModel = (usedTicket || (issuedTicket && body.orb_override !== undefined)) ? PAID_MODEL : 'claude-haiku-4-5-20251001';
+    // 일반 채팅·무료: Haiku 5.5 (2026-12-08 사장님 결정 — 비교에서 Haiku 4.5 보다 낫고 값은 1/5)
+    const CHAT_MODEL = process.env.CHAT_MODEL || 'claude-haiku-5-5';
+    const chatModel = (usedTicket || (issuedTicket && body.orb_override !== undefined)) ? PAID_MODEL : CHAT_MODEL;
     const claudeRes = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -577,7 +578,8 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         model: chatModel,
-        max_tokens: (body.max_tokens && Number(body.max_tokens) > 0 && Number(body.max_tokens) <= 4000) ? Number(body.max_tokens) : 2000,
+        // Haiku 5.5 는 기본으로 잠깐 '생각'을 해서 그만큼 토큰을 더 쓴다 → 답이 잘리지 않게 2000 여유
+        max_tokens: ((body.max_tokens && Number(body.max_tokens) > 0 && Number(body.max_tokens) <= 4000) ? Number(body.max_tokens) : 2000) + (chatModel.startsWith('claude-haiku-5') ? 2000 : 0),
         // Sonnet 5.5 는 기본으로 '생각'을 켜서 max_tokens 를 생각에 써 버림(짧은 답이 빈 글로 옴) → 끈다.
         // 이 모델은 {type:'disabled'} 대신 'between_tools' 로 끈다 (다른 모델에 보내면 400).
         ...(chatModel.startsWith('claude-sonnet-5-5') ? { thinking: { type: 'between_tools' } } : {}),
