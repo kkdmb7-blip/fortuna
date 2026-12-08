@@ -350,6 +350,7 @@ export default async function handler(req, res) {
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Expose-Headers', 'X-Orb-Ticket');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
@@ -376,111 +377,102 @@ export default async function handler(req, res) {
 
   // ── 보안: sb_key 클라이언트 주입 폐기 — 서버 환경변수만 ──
   const SB_KEY = process.env.SB_SERVICE_KEY;
+  let _refundOnError = null;
 
   try {
-    // ── Orb 잔액 체크 ────────────────────────────────────────
-    // skip_orb: 다단계 호출 중 후속 단계 무료화 흐름 (memox/report/gunghap 등에서 사용 중)
-    // orb_override: 리포트별 비용(_config.orb)이 다양해 클라이언트가 지정. [1, 5000] 정수만 허용.
+    // ── Orb 결제 (2026-12-08 개편) ─────────────────────────────
+    // 차감은 DB 함수 orb_spend 한 번으로 (잔액 잠그고 처리 → 동시 요청에도 정확, free→paid 순).
+    // 유료 차감 때 '사용권(orb_ticket)'을 발급 → 이어지는 무료 단계(skip_orb)는 이 사용권이 있어야 함.
+    // 사용권 없는 skip_orb 는 무료 맛보기로 보고 하루 한도(사람 30·IP 80)만 허용 — 예전엔 무제한이었음.
+    // orb_override 는 정해진 가격표 안의 값만 허용.
+    const ALLOWED_PRICES = [80, 100, 190, 290, 300, 390, 490, 500, 590, 690, 790, 990];
+    const rpc = async (fn, args) => {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+          signal: ctrl.signal, method: 'POST',
+          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(args)
+        });
+        const j = await r.json().catch(() => null);
+        if (!r.ok) throw new Error(`${fn} ${r.status} ${JSON.stringify(j).slice(0, 200)}`);
+        return j;
+      } finally { clearTimeout(tid); }
+    };
+
     const skipOrb = body.skip_orb === true;
+    const ticketIn = typeof body.orb_ticket === 'string' && /^[0-9a-f-]{36}$/i.test(body.orb_ticket) ? body.orb_ticket : null;
     let ORB_COST = 20;
     let isFreeDaily = false;
+    let usedTicket = null;     // 이번 호출이 쓴 사용권 (skip_orb)
+    let issuedTicket = null;   // 이번 호출로 새로 발급된 사용권 (유료 차감)
     if (skipOrb) {
       ORB_COST = 0;
+      if (ticketIn) {
+        const u = await rpc('orb_ticket_use', { p_ticket: ticketIn, p_user: String(user_id) });
+        if (!u || !u.ok) return res.status(402).json({ error: 'ticket_invalid', message: '결제 확인이 만료됐어요. 처음부터 다시 시도해 주세요.' });
+        usedTicket = ticketIn;
+      } else {
+        const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim() || 'noip';
+        const okUser = await rpc('ai_free_hit', { p_key: 'u:' + String(user_id), p_limit: 30 });
+        const okIp = await rpc('ai_free_hit', { p_key: 'ip:' + ip, p_limit: 80 });
+        if (okUser !== true || okIp !== true) {
+          return res.status(429).json({ error: 'free_limit', message: '오늘 무료 이용 횟수를 다 썼어요. 내일 다시 이용해 주세요.' });
+        }
+      }
     } else if (body.orb_override !== undefined) {
       const ov = Number(body.orb_override);
-      if (!Number.isFinite(ov) || ov < 1 || ov > 5000 || Math.floor(ov) !== ov) {
+      if (!ALLOWED_PRICES.includes(ov)) {
         return res.status(400).json({ error: 'invalid_orb_override' });
       }
       ORB_COST = ov;
     } else {
-      // 기본 채팅(20 orb)에만 하루 무료 횟수 적용 — orb_override가 붙는 리포트·궁합 정밀분석
-      // 등 프리미엄 기능은 대상 아님(위 else if에서 이미 갈렸으므로 여기 안 옴).
+      // 기본 채팅(20 orb)에만 하루 무료 횟수 적용 — orb_override가 붙는 리포트·궁합 정밀분석은 대상 아님
       const freeUsedToday = await getTodayFreeChatCount(user_id, SB_KEY);
       if (freeUsedToday < FREE_DAILY) {
         ORB_COST = 0;
         isFreeDaily = true;
       }
     }
-    let orbBalance = 0;
 
-    let orbFreeBalance = 0;
-    let orbPaidBalance = 0;
-
-    if (!skipOrb) {
-      const sbCtrl1 = new AbortController();
-      const sbTid1 = setTimeout(() => sbCtrl1.abort(), 8000);
-      let orbRows;
-      try {
-        const orbRes = await fetch(
-          `${SB_URL}/rest/v1/orb_balance?user_id=eq.${user_id}&select=balance,free_balance,paid_balance`,
-          { signal: sbCtrl1.signal, headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` } }
-        );
-        orbRows = await orbRes.json();
-      } finally { clearTimeout(sbTid1); }
-      const orbRow = orbRows && orbRows[0];
-
-      if (!orbRow) {
-        const sbCtrl2 = new AbortController();
-        const sbTid2 = setTimeout(() => sbCtrl2.abort(), 8000);
-        try {
-          await fetch(`${SB_URL}/rest/v1/orb_balance`, {
-            signal: sbCtrl2.signal,
-            method: 'POST',
-            headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-            body: JSON.stringify({ user_id, balance: 0, free_balance: 0, paid_balance: 0 })
-          });
-        } finally { clearTimeout(sbTid2); }
-        orbBalance = 0;
-      } else {
-        orbBalance = orbRow.balance || 0;
-        orbFreeBalance = orbRow.free_balance || 0;
-        orbPaidBalance = orbRow.paid_balance || 0;
-      }
-
-      if (orbBalance < ORB_COST) {
-        return res.status(429).json({ error: 'orb_insufficient', orb_balance: orbBalance, orb_cost: ORB_COST });
-      }
-    }
-
-    // ── Orb 선차감: AI 호출 전 차감 (동시 요청 방지는 잔액 체크로 충분) ──
-    let newOrbBalance = orbBalance;
-    let newOrbFree = orbFreeBalance;
-    let newOrbPaid = orbPaidBalance;
+    let newOrbBalance = null;
     if (!skipOrb && ORB_COST > 0) {
-      const freeUsed = Math.min(orbFreeBalance, ORB_COST);
-      const paidUsed = ORB_COST - freeUsed;
-      newOrbFree = Math.max(0, orbFreeBalance - freeUsed);
-      newOrbPaid = Math.max(0, orbPaidBalance - paidUsed);
-      newOrbBalance = newOrbFree + newOrbPaid;
-      const sbCtrlD = new AbortController();
-      const sbTidD = setTimeout(() => sbCtrlD.abort(), 8000);
-      try {
-        const deductRes = await fetch(
-          `${SB_URL}/rest/v1/orb_balance?user_id=eq.${user_id}`,
-          { signal: sbCtrlD.signal, method: 'PATCH',
-            headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-            body: JSON.stringify({ balance: newOrbBalance, free_balance: newOrbFree, paid_balance: newOrbPaid, updated_at: new Date().toISOString() }) }
-        );
-        if (!deductRes.ok) {
-          return res.status(429).json({ error: 'orb_insufficient', orb_balance: orbBalance, orb_cost: ORB_COST });
-        }
-      } finally { clearTimeout(sbTidD); }
-      // 거래 기록 (비동기, 실패 무시)
-      fetch(`${SB_URL}/rest/v1/orb_transactions`, {
-        method: 'POST',
-        headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-        body: JSON.stringify({ user_id, type: 'chat', amount: -ORB_COST, description: mode === 'gunghap' ? '궁합 정밀분석' : 'AI 채팅', balance_after: newOrbBalance, created_at: new Date().toISOString() })
-      }).catch(() => {});
+      const desc = mode === 'gunghap' ? '궁합 정밀분석' : (body.orb_override !== undefined ? (String(body.product || '').slice(0, 40) || 'AI 리포트') : 'AI 채팅');
+      let sp = await rpc('orb_spend', { p_user: String(user_id), p_cost: ORB_COST, p_type: 'chat', p_desc: desc, p_product: String(body.product || mode || '').slice(0, 60) || null, p_ticket: true });
+      if (sp && sp.error === 'balance_not_found') {
+        // 처음 온 사람: 0 잔액 행만 만들어 두고 부족 안내
+        await fetch(`${SB_URL}/rest/v1/orb_balance`, {
+          method: 'POST',
+          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+          body: JSON.stringify({ user_id, balance: 0, free_balance: 0, paid_balance: 0 })
+        }).catch(() => {});
+      }
+      if (!sp || !sp.ok) {
+        return res.status(429).json({ error: 'orb_insufficient', orb_balance: (sp && sp.orb_balance) || 0, orb_cost: ORB_COST });
+      }
+      newOrbBalance = sp.balance;
+      issuedTicket = sp.ticket || null;
     } else if (isFreeDaily) {
-      // ⚠️ ORB_COST가 0이라 위 if(ORB_COST>0) 분기를 안 타서 잔액 변화는 없지만, 그렇다고 기록을
-      // 아예 안 남기면 getTodayFreeChatCount()가 항상 0을 세게 돼 "하루 무료 횟수 제한" 자체가
-      // 무의미해짐(매번 무제한 무료로 새는 구멍) — 잔액과 무관하게 이 사용 자체는 반드시 기록한다.
+      try {
+        const br = await fetch(`${SB_URL}/rest/v1/orb_balance?user_id=eq.${encodeURIComponent(user_id)}&select=balance`, { headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` } });
+        const bj = await br.json();
+        newOrbBalance = (Array.isArray(bj) && bj[0] && bj[0].balance) || 0;
+      } catch (e) { newOrbBalance = 0; }
+      // 하루 무료 대화도 기록해야 getTodayFreeChatCount 가 센다 (안 남기면 무제한 무료로 샘)
       fetch(`${SB_URL}/rest/v1/orb_transactions`, {
         method: 'POST',
         headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
         body: JSON.stringify({ user_id, type: 'chat_free', amount: 0, description: '무료 일일 대화', balance_after: newOrbBalance, created_at: new Date().toISOString() })
       }).catch(() => {});
     }
+    if (newOrbBalance === null) newOrbBalance = 0;
+    // AI 가 실패하면 방금 낸 Orb 를 서버가 바로 돌려준다
+    const refundIssued = async (why) => {
+      if (!issuedTicket) return;
+      try { await rpc('orb_refund_ticket', { p_ticket: issuedTicket, p_user: String(user_id), p_reason: 'AI 응답 실패 자동 환불 (' + why + ')', p_force: false }); } catch (e) { console.error('[refund fail]', e.message); }
+    };
+    _refundOnError = refundIssued;
 
     // ── RAG: 전체 조회 병렬 실행 (비활성화) ──────────────────
     // const lastUserMsg = [...messages].reverse().find(m => m.role === 'user');
@@ -590,7 +582,8 @@ export default async function handler(req, res) {
     if (!claudeRes.ok) {
       const err = await claudeRes.text();
       console.error('[claude error]', claudeRes.status, err);
-      return res.status(500).json({ error: 'claude_error', detail: err });
+      await refundIssued('claude ' + claudeRes.status);
+      return res.status(500).json({ error: 'claude_error', detail: err, refunded: !!issuedTicket });
     }
 
     const claudeData = await claudeRes.json();
@@ -604,8 +597,13 @@ export default async function handler(req, res) {
         'cache_read=', usage.cache_read_input_tokens || 0);
     }
 
+    // 사용권으로 돈 단계: 제대로 된 답이면 '나간 답' 수 +1 (환불 판단 기준)
+    if (usedTicket && reply.trim().length > 50) { try { await rpc('orb_ticket_ok', { p_ticket: usedTicket }); } catch (e) {} }
+    if (issuedTicket && !reply.trim()) await refundIssued('빈 답');
+    if (issuedTicket) res.setHeader('X-Orb-Ticket', issuedTicket);
     return res.status(200).json({
       reply,
+      orb_ticket: issuedTicket || usedTicket || null,
       orb_balance: newOrbBalance,
       is_free_daily: isFreeDaily,
       usage: usage ? {
@@ -618,6 +616,7 @@ export default async function handler(req, res) {
 
   } catch (e) {
     console.error('[chat error]', e);
+    if (_refundOnError) { try { await _refundOnError('server ' + (e.message || '').slice(0, 40)); } catch (_) {} }
     return res.status(500).json({ error: 'server_error', detail: e.message });
   }
 }
