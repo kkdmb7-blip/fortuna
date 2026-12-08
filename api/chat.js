@@ -578,6 +578,9 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         model: chatModel,
         max_tokens: (body.max_tokens && Number(body.max_tokens) > 0 && Number(body.max_tokens) <= 4000) ? Number(body.max_tokens) : 2000,
+        // Sonnet 5.5 는 기본으로 '생각'을 켜서 max_tokens 를 생각에 써 버림(짧은 답이 빈 글로 옴) → 끈다.
+        // 이 모델은 {type:'disabled'} 대신 'between_tools' 로 끈다 (다른 모델에 보내면 400).
+        ...(chatModel.startsWith('claude-sonnet-5-5') ? { thinking: { type: 'between_tools' } } : {}),
         system: systemForAPI,
         messages: messagesForAPI,
       })
