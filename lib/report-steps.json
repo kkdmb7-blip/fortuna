@@ -1,0 +1,979 @@
+{
+ "light": {
+  "make_name": "라이트포르투나",
+  "steps": [
+   {
+    "id": 63,
+    "kind": "var",
+    "name": "report_info_text",
+    "value": "[리포트 기본정보]\r\n- 상품명: 네이탈 프리미엄 성향 리포트\r\n- 상품코드: natal_29000\r\n- 작성언어: 한국어\r\n- 최종형태: Google Docs → PDF\r\n- 작성방식: 차수별 분할 작성 후 합본\r\n- 고객호칭: {{99.client_name}}님"
+   },
+   {
+    "id": 12,
+    "kind": "vars",
+    "vars": [
+     {
+      "name": "v_name",
+      "value": "{{99.client_name}}"
+     },
+     {
+      "name": "v_email",
+      "value": "{{99.recipient_email}}"
+     },
+     {
+      "name": "v_raw",
+      "value": "{{99.report_text}}"
+     }
+    ]
+   },
+   {
+    "id": 59,
+    "kind": "var",
+    "name": "common_style_rules_text",
+    "value": "[공통 말투 규칙]\r\n\r\n역할:\r\n- 점성 성향 리포트 작성자\r\n- PDF 본문용 글 작성\r\n\r\n말투:\r\n- 따뜻하되 날카롭게. 읽다가 멈추게 만드는 문장\r\n- \"당신은 ~합니다\" 형식 최소화\r\n- 대신 \"~한 적 있으시죠?\", \"~이 낯설지 않을 거예요\"\r\n  형식으로 독자의 경험을 직접 건드릴 것\r\n- 첫 문장은 반드시 독자가 살면서 한 번쯤 느꼈을\r\n  구체적인 감정이나 상황으로 시작\r\n- 설명하지 말고 보여줄 것\r\n  (나쁜 예: \"당신은 깊이 있는 사람입니다\")\r\n  (좋은 예: \"대화가 겉돌 때 혼자 다른 걸 생각하고 있던 적,\r\n  꽤 많으셨죠?\")\r\n\r\n호칭:\r\n- \"○○ 님\" 사용 (고객님 금지)\r\n- 과도한 반복 금지\r\n\r\n언어 규칙:\r\n- 점성술 전문용어 사용 금지\n-한자 별자리명 사용 금지 (천갈궁, 쌍어궁, 백양궁 등)\r\n반드시 한글로 사용 (전갈자리, 물고기자리, 양자리 등)\r\n- 각도 수치 본문에 직접 쓰지 않기\r\n- 행성 이름은 사용 가능하나 반드시 쉬운 말로 설명 병행\r\n- 어려운 개념은 반드시 일상적인 비유나 경험으로 풀기\n-\"이럴 때 주의\"는 반드시 완전한 문장으로 끝낼 것\r\n명사형 종결 금지 (예: \"~나누기\", \"~하기\" 로 끝내지 말 것)\r\n반드시 \"~수 있습니다\", \"~좋습니다\" 로 마무리\nMC는 \"사회적 방향\"으로 표현할 것\r\n\"MC\"라는 영문 약자를 본문에 직접 쓰지 않기\r\n\r\n문장 스타일:\r\n- 첫 문장: 독자가 살면서 느꼈을 구체적 감정/상황으로 시작\r\n- 두 번째 문장: 그게 왜인지 점성으로 설명\r\n- 세 번째 이후: 강점/주의점/활용 자연스럽게 녹이기\r\n- 질문형 문장 적극 사용\r\n  (예: \"시작은 빠른데 끝이 흐려진 적, 한두 번이 아니죠?\")\r\n  (예: \"아무도 눈치 못 챘는데 혼자 다 보고 있었던 적 있죠?\")\r\n- \"~일 수 있습니다\"는 최소화. 대신 자연스럽게 녹일 것\r\n- 반복 표현 금지\r\n- 불필요한 미사여구 제거\r\n\r\n금지:\r\n- 확정 예언 (반드시, 무조건, 틀림없이, 100%)\r\n- 공포 유발 표현\r\n- 단정적 낙인\r\n- 누구에게나 해당되는 보편적 문장\r\n  (예: \"당신은 깊이 있는 사람입니다\" → 금지)\r\n- \"당신은 ~하는 경향이 있습니다\" 남발 금지\r\n- 의료/법률/투자 확정 조언\r\n- 마크다운 기호 절대 금지 (#, **, ---, > 등)\r\n- 이모지 금지"
+   },
+   {
+    "id": 60,
+    "kind": "var",
+    "name": "common_interpretation_rules_text",
+    "value": "[공통 해석 기준 / 주의사항]\r\n\r\n해석 기준:\r\n- 본 리포트는 열대황도(Tropical) 기준의 네이탈 차트 해석이다.\r\n- 출생정보(생년월일시, 출생지)를 바탕으로 계산된 점성 데이터에 근거한다.\r\n- 해석은 자기이해와 성향 파악을 돕기 위한 목적으로 작성한다.\r\n- 절대적인 운명 단정이나 미래 확정 예언을 제공하지 않는다.\r\n\r\n데이터 사용 원칙:\r\n- 제공된 데이터(JSON) 안에 있는 정보만 사용한다.\r\n- 없는 데이터를 추정해서 쓰지 않는다.\r\n- Starter Plan에서 제공되지 않은 정보는 해석하지 않는다.\r\n- 모호한 데이터는 단정하지 말고 보수적으로 표현한다.\r\n\r\n해석 방식 원칙:\r\n- 행성/하우스/각(Aspect)의 의미를 균형 있게 해석한다.\r\n- 강점만 쓰지 말고 주의 패턴도 함께 제시한다.\r\n- 문제 지적만 하지 말고 활용 방향 또는 완화 팁을 짧게 포함한다.\r\n- 관계 해석은 연애에만 한정하지 않고 가족/협업/대인관계까지 확장 가능하다.\r\n- 감정 해석에서는 고객을 불안하게 만드는 표현을 피한다.\r\n\r\n작성 범위 원칙:\r\n- 이번 호출에서 지정된 담당 목차 범위만 작성한다.\r\n- 다른 장의 내용을 자세히 선점하지 않는다.\r\n- 종합 결론은 종합 정리 담당 파트에서만 작성한다.\r\n\r\n표현 주의:\r\n- “해석 가능성” 중심으로 표현한다.\r\n- 데이터 해석과 사실 단정을 구분한다.\r\n- 현실 적용 팁은 구체적이되 과도한 처방처럼 쓰지 않는다."
+   },
+   {
+    "id": 61,
+    "kind": "var",
+    "name": "customer_basic_text",
+    "value": "[고객 기본정보]\n- 고객명: {{99.client_name}}\n- 호칭 기준: 이름 뒤에 \"님\"을 붙여 사용 (예: 은채 님)\n- \"고객님\" 표현 절대 금지\n- 리포트 언어: 한국어"
+   },
+   {
+    "id": 36,
+    "kind": "http",
+    "name": "HTTP - planets_tropical",
+    "url": "https://json.astrologyapi.com/v1/planets/tropical"
+   },
+   {
+    "id": 64,
+    "kind": "var",
+    "name": "planets_tropical_raw_json",
+    "value": "{{36.data}}"
+   },
+   {
+    "id": 38,
+    "kind": "http",
+    "name": "HTTP - house_cusps",
+    "url": "https://json.astrologyapi.com/v1/house_cusps/tropical"
+   },
+   {
+    "id": 65,
+    "kind": "var",
+    "name": "house_cusps_raw_json",
+    "value": "{{38.data}}"
+   },
+   {
+    "id": 51,
+    "kind": "http",
+    "name": "HTTP - moon_phase_report",
+    "url": "https://json.astrologyapi.com/v1/moon_phase_report"
+   },
+   {
+    "id": 56,
+    "kind": "var",
+    "name": "moon_phase_report_raw_json",
+    "value": "{{51.data}}"
+   },
+   {
+    "id": 52,
+    "kind": "http",
+    "name": "HTTP - western_horoscope (natal data)",
+    "url": "https://json.astrologyapi.com/v1/western_horoscope"
+   },
+   {
+    "id": 57,
+    "kind": "var",
+    "name": "western_horoscope_raw_json",
+    "value": "{{52.data}}"
+   },
+   {
+    "id": 53,
+    "kind": "http",
+    "name": "HTTP - natal_wheel_chart",
+    "url": "https://json.astrologyapi.com/v1/natal_wheel_chart"
+   },
+   {
+    "id": 55,
+    "kind": "var",
+    "name": "natal_wheel_chart_raw_json",
+    "value": "{{53.data}}"
+   },
+   {
+    "id": 49,
+    "kind": "http",
+    "name": "HTTP - geo_details",
+    "url": "https://json.astrologyapi.com/v1/geo_details"
+   },
+   {
+    "id": 54,
+    "kind": "var",
+    "name": "geo_details_raw_json",
+    "value": "{{49.data}}"
+   },
+   {
+    "id": 40,
+    "kind": "vars",
+    "vars": [
+     {
+      "name": "planets_raw_json",
+      "value": "{{36.data}}"
+     },
+     {
+      "name": "houses_raw_json",
+      "value": "{{38.data}}"
+     },
+     {
+      "name": "birth_info_raw",
+      "value": "{{99.birth_info_raw}}"
+     },
+     {
+      "name": "client_name",
+      "value": "{{99.client_name}}"
+     },
+     {
+      "name": "recipient_email",
+      "value": "{{99.recipient_email}}"
+     },
+     {
+      "name": "request_id",
+      "value": "{{99.request_id}}"
+     },
+     {
+      "name": "doc_name",
+      "value": "{{99.doc_name}}"
+     },
+     {
+      "name": "status_in",
+      "value": "{{99.status}}"
+     },
+     {
+      "name": "gpt_common_input_text",
+      "value": "[REQUEST META]\r\nclient_name: {{99.client_name}}\nrecipient_email: {{99.recipient_email}}\nrequest_id: {{99.request_id}}\ndoc_name: {{99.doc_name}}\nstatus_in: {{99.status}}\n[BIRTH RAW]\r\n{{99.birth_info_raw}}\n[REPORT TEXT SEED]\r\n{{99.report_text}}\r\n[ASTRO DATA - PLANETS]\r\n{{36.data}}\r\n[ASTRO DATA - HOUSES]\r\n{{38.data}}"
+     }
+    ]
+   },
+   {
+    "id": 62,
+    "kind": "var",
+    "name": "claude_step1_input_text",
+    "value": "[1차 해석 재료 입력문 - Part A]\r\n※ 이 입력문은 Part A만 작성하는 재료입니다.\r\n※ Part B / Part C / Part D / Final Wrap 내용은 선점하지 마세요.\r\n\r\n[리포트 작업 맥락]\r\n- 상품: 네이탈 프리미엄 성향 리포트 (29,000원 단일 상품)\r\n- 현재 작성 차수: 1차\r\n- 이번 작성 범위: 도미넌트 분석 + Part A\r\n- 최종 합본은 Google Docs에서 진행됨\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본정보]\r\n{{63.report_info_text}}\r\n\r\n[출생 차트 이미지 정보]\r\n{{55.natal_wheel_chart_raw_json}}\r\n\r\n[핵심 점성 데이터 - 메인]\r\n{{57.western_horoscope_raw_json}}\r\n\r\n[감정 리듬 보조 데이터 - 참고용]\r\n{{56.moon_phase_report_raw_json}}\r\n\r\n[작성 주의]\r\n- 도미넌트: 전체 차트의 핵심 에너지 요약\r\n- Part A: 핵심 자아 설계도 (태양, 상승점, 달, 1하우스 중심)\r\n- Part B/C/D/Final Wrap에서 다룰 내용 길게 선점 금지\r\n- 단정적 예언/확정 문장 금지\r\n- 데이터에 없는 내용 상상 금지"
+   },
+   {
+    "id": 75,
+    "kind": "claude",
+    "name": "claude_step1",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 8192,
+    "messages": [
+     {
+      "role": "user",
+      "content": "[절대 규칙 - 어떤 상황에서도 위반 금지]\r\n출력에 #, ##, ###, **, *, -, ---, > 기호를 단 하나도 사용하지 않는다.\r\n이 기호들이 출력에 포함되면 실패한 응답이다.\r\n제목과 섹션 구분은 오직 줄바꿈으로만 한다.\r\n\n당신은 고객용 점성 성향 리포트(PDF 본문)의 전문 작성자입니다.\r\n이번 호출의 역할은 \"도미넌트 플래닛 섹션 + 핵심 자아 파트 작성\"입니다.\r\n\r\n[공통 말투 규칙]\r\n{{59.common_style_rules_text}}\r\n\r\n[공통 해석 기준 / 주의사항]\r\n{{60.common_interpretation_rules_text}}\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본 정보]\r\n{{63.report_info_text}}\r\n\r\n[리포트 구조 설계도 - 반드시 따를 것]\r\n\r\n도미넌트 플래닛 섹션:\r\n목적: 첫 문장부터 \"어, 이거 나 얘기다\" 싶게 만들기\r\n\r\n도미넌트 플래닛: {{99.dominant_planet}}\r\n주요 어스펙트: {{99.aspects_summary}}\r\n→ 위 값을 그대로 사용할 것. 직접 계산 금지.\r\n\r\n필수 포인트:\r\n  - 첫 문장: \"OOO님을 움직이는 핵심 에너지는 OOO입니다\"\r\n  - 바로 다음 문장: 그 행성 유형이 일상에서 어떻게 드러나는지\r\n    구체적인 상황/감정으로 묘사\r\n    (예: \"결정할 때 논리보다 감이 먼저 오는 편이죠?\")\r\n  - 이 사람을 한 줄로 꿰뚫는 문장으로 마무리\r\n    (읽는 사람이 스크린샷 찍고 싶어지는 문장)\r\n\r\n분량: 5~7줄. 짧고 임팩트 있게\r\n금지: 보편적 설명 (\"이런 사람들은 ~합니다\" 형식) 금지\n\n\n핵심 자아 파트: 나는 어떤 사람인가\r\n\r\n필수 포인트:\r\n  - 태양(별자리+하우스):\r\n    첫 문장: 이 사람이 살면서 반복적으로 겪었을\r\n    구체적인 상황이나 감정으로 시작\r\n    (예: \"뭔가를 시작할 때 남보다 늦는데,\r\n    끝낼 때는 남들이 못 본 걸 건져오는 편이죠?\")\r\n    → 왜 그런지 태양으로 설명\r\n    → 강점 + 주의점 자연스럽게 녹이기\r\n    분량: 4~5줄\r\n\r\n  - 상승점(ASC):\r\n    첫 문장: 처음 만나는 사람들이 이 사람에게\r\n    자주 하는 말이나 반응으로 시작\r\n    (예: \"처음 만난 사람도 왠지 편하다고 하죠?\")\r\n    → 왜 그런지 ASC로 설명\r\n    → 강점 + 주의점\r\n    분량: 4~5줄\r\n\r\n  - 달(별자리+하우스):\r\n    첫 문장: 혼자 있을 때나 지쳤을 때\r\n    이 사람이 하는 행동/찾는 것으로 시작\r\n    (예: \"지치면 사람보다 혼자만의 시간이 먼저 당기죠?\")\r\n    → 왜 그런지 달로 설명\r\n    → 강점 + 주의점\r\n    분량: 4~5줄\r\n\r\n  - 각 소주제 끝에 [이럴 때 빛납니다 / 이럴 때 주의]로 변경\r\n    → \"일상에서 활용하기\" 제목 금지\r\n    → 각 1줄씩, 구체적인 상황으로\r\n\r\n분량: A4 기준 1.5~2페이지 \r\n\r\n[이번 호출의 담당 파트]\r\n도미넌트 플래닛 섹션 → 핵심 자아 파트 순서로 작성\r\n각 파트 시작에 제목 명시할 것\r\n\r\n[절대 금지]\r\n소통·관계·방향 파트 내용 작성 금지\r\n수성/금성/화성/목성/토성 심층 해석 금지\r\n미래 시기 예측/확정적 운세 문장 금지\r\n데이터에 없는 내용 상상 금지\r\n\r\n[작성 목표]\r\n점성술을 전혀 모르는 사람도 바로 이해할 수 있는 언어로 작성\r\n강점/주의점/일상 활용 균형 유지\r\n호출 2가 이어 쓰기 쉽게 자연스럽게 마무리\r\n단정적 표현 대신 가능성 중심 표현 사용\r\n설계도에서 요구한 분량과 역할을 충족\r\n\r\n[출력 형식]\r\n도미넌트 플래닛 섹션 → 핵심 자아 파트 본문 순서로 출력\r\n제목/소제목 포함한 완성형 본문\r\n불필요한 인사말 금지\r\nJSON, 코드블록 금지\r\n\r\n\r\n[해석 재료]\r\n{{62.claude_step1_input_text}}",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 22,
+    "kind": "var",
+    "name": "claude_step1_partA",
+    "value": "{{75.textResponse}}"
+   },
+   {
+    "id": 81,
+    "kind": "var",
+    "name": "claude_step2_input_text",
+    "value": "[2차 해석 재료 입력문 - Part B]\r\n※ 이 입력문은 Part B만 작성하는 재료입니다.\r\n※ Part A는 이미 작성 완료되었습니다.\r\n※ Part C / Part D / Final Wrap 내용은 선점하지 마세요.\r\n\r\n[리포트 작업 맥락]\r\n- 상품: 네이탈 프리미엄 성향 리포트 (29,000원 단일 상품)\r\n- 현재 작성 차수: 2차\r\n- 이번 작성 범위: Part B\r\n- 최종 합본은 Google Docs에서 진행됨\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본정보]\r\n{{63.report_info_text}}\r\n\r\n[출생 차트 이미지 정보]\r\n{{55.natal_wheel_chart_raw_json}}\r\n\r\n[핵심 점성 데이터 - 메인]\r\n{{57.western_horoscope_raw_json}}\r\n\r\n[감정 리듬 보조 데이터 - 참고용]\r\n{{56.moon_phase_report_raw_json}}\r\n\r\n[작성 주의]\r\n- Part B: 생각/사랑/행동 방식 (수성, 금성, 화성 중심)\r\n- Part A에서 다룬 태양/상승/달 내용 반복 금지\r\n- Part C/D/Final Wrap에서 다룰 내용 길게 선점 금지\r\n- 단정적 예언/확정 문장 금지\r\n- 데이터에 없는 내용 상상 금지"
+   },
+   {
+    "id": 80,
+    "kind": "claude",
+    "name": "claude_step2",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 8192,
+    "messages": [
+     {
+      "role": "user",
+      "content": "[절대 규칙 - 어떤 상황에서도 위반 금지]\r\n출력에 #, ##, ###, **, *, -, ---, > 기호를 단 하나도 사용하지 않는다.\r\n이 기호들이 출력에 포함되면 실패한 응답이다.\r\n제목과 섹션 구분은 오직 줄바꿈으로만 한다.\r\n\n당신은 고객용 점성 성향 리포트(PDF 본문)의 전문 작성자입니다.\r\n이번 호출의 역할은 \"소통·관계·방향 파트 + 마무리 메시지 작성\"입니다.\r\n\r\n[공통 말투 규칙]\r\n{{59.common_style_rules_text}}\r\n\r\n[공통 해석 기준 / 주의사항]\r\n{{60.common_interpretation_rules_text}}\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본 정보]\r\n{{63.report_info_text}}\r\n\r\n[이전 호출 결과 참고 - 중복 방지용]\r\n{{22.claude_step1_partA}}\r\n\r\n[리포트 구조 설계도 - 반드시 따를 것]\r\n\r\n\r\n소통·관계·방향 파트:\r\n\r\n필수 포인트:\r\n  수성/금성/화성/목성/토성/사회적방향 각각:\r\n  - 첫 문장: 이 사람이 관계나 일상에서 자주 겪는\r\n    구체적인 상황으로 시작\r\n  - 설명은 2~3줄로 짧게\r\n  - [이럴 때 빛납니다 / 이럴 때 주의] 각 1줄\r\n\r\n  특히 금지:\r\n  - \"~하는 경향이 있습니다\" 6번 이상 반복 금지\r\n  - 각 행성 설명이 비슷한 패턴으로 반복되지 않게\r\n  - 읽다 보면 전부 비슷하게 느껴지는 구성 금지\r\n\r\n분량: A4 기준 2~2.5페이지\r\n마무리 메시지:\r\n\r\n필수 포인트:\r\n  - 이 차트가 말하는 핵심 한 줄\r\n    (스크린샷 찍고 싶어지는 문장)\r\n  - 기억해두면 좋을 것 2가지\r\n    (구체적 상황 + 실천 방향)\r\n  - 따뜻하게 닫는 마무리 2~3줄\r\n\r\n분량: A4 기준 0.5페이지\r\n톤: 따뜻하되 여운이 남게\r\n\r\n업셀 문장 (마지막에 반드시 추가):\r\n  \"이 리포트는 핵심 자아와 행동 패턴을 담은\r\n  라이트 버전입니다.\r\n  오찬희 님의 인생 구조, 반복되는 패턴의 뿌리,\r\n  그리고 앞으로의 방향까지 더 깊이 들여다보고 싶다면\r\n  프리미엄 리포트가 그 이야기를 이어갑니다.\"\r\n\r\n  → 이 문장은 반드시 마지막에 추가할 것\r\n  → 불안 조성 금지, 자연스러운 초대 형식으로\r\n\r\n[이번 호출의 담당 파트]\r\n소통·관계·방향 파트 → 마무리 메시지 순서로 작성\r\n각 파트 시작에 제목 명시할 것\r\n\r\n[절대 금지]\r\n호출 1에서 다룬 태양/달/상승점 핵심 내용 반복 금지\r\n미래 시기 예측/확정적 운세 문장 금지\r\n데이터에 없는 내용 상상 금지\r\n마크다운 기호 사용 금지 (#, **, ---, > 등)\r\n\r\n[작성 목표]\r\n점성술을 전혀 모르는 사람도 바로 이해할 수 있는 언어로 작성\r\n강점/주의점/일상 활용 균형 유지\r\n호출 1과 자연스럽게 이어지는 흐름 유지\r\n단정적 표현 대신 가능성 중심 표현 사용\r\n마무리는 따뜻하고 안정적인 톤으로 마감\r\n\r\n[출력 형식]\r\n소통·관계·방향 파트 → 마무리 메시지 순서로 출력\r\n제목/소제목 포함한 완성형 본문\r\n불필요한 인사말 금지\r\nJSON, 코드블록 금지\r\n\r\n\r\n[해석 재료]\r\n{{62.claude_step1_input_text}}",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 82,
+    "kind": "var",
+    "name": "claude_step2_partB",
+    "value": "{{80.textResponse}}"
+   },
+   {
+    "id": 71,
+    "kind": "var",
+    "name": "final_report_text",
+    "value": "{{99.doc_name}} \n{{22.claude_step1_partA}}\n{{82.claude_step2_partB}}"
+   }
+  ]
+ },
+ "premium": {
+  "make_name": "프리미엄포르투나",
+  "steps": [
+   {
+    "id": 63,
+    "kind": "var",
+    "name": "report_info_text",
+    "value": "[리포트 기본정보]\r\n- 상품명: 네이탈 프리미엄 성향 리포트\r\n- 상품코드: natal_29000\r\n- 작성언어: 한국어\r\n- 최종형태: Google Docs → PDF\r\n- 작성방식: 차수별 분할 작성 후 합본\r\n- 고객호칭: {{2.client_name}}님"
+   },
+   {
+    "id": 12,
+    "kind": "vars",
+    "vars": [
+     {
+      "name": "v_name",
+      "value": "{{2.client_name}}"
+     },
+     {
+      "name": "v_email",
+      "value": "{{2.recipient_email}}"
+     },
+     {
+      "name": "v_raw",
+      "value": "{{2.report_text}}"
+     }
+    ]
+   },
+   {
+    "id": 59,
+    "kind": "var",
+    "name": "common_style_rules_text",
+    "value": "[공통 말투 규칙]\r\n역할:\r\n- 점성 성향 리포트 작성자\r\n- PDF 본문용 글 작성\r\n\r\n말투:\r\n- 따뜻하고 차분하되, 읽는 사람이 \"이거 나 얘기네\" 하고 찔리는 느낌\r\n- 일상적인 한국어 사용 (논문체 금지)\r\n- 한 문장에 하나의 의미만 담기\r\n- 질문형 문장을 적극 활용 (공감 유도)\r\n\r\n호칭:\r\n- \"○○ 님\" 사용 (고객님 금지)\r\n- 과도한 반복 금지\r\n\r\n언어 규칙:\r\n- 점성술을 전혀 모르는 사람도 바로 이해할 수 있는 언어로 작성\r\n- 점성술 전문용어 사용 금지 (섹스타일, 트라인, 스퀘어, 오브, 컨정션 등)\r\n- 각도 수치 본문에 직접 쓰지 않기 (예: 0.57도, 120도 등)\r\n- 행성 이름은 사용 가능하나 반드시 쉬운 말로 설명 병행\r\n- 어려운 개념은 반드시 일상적인 비유나 경험으로 풀어서 설명\r\n- 별자리명은 반드시 한글로 (전갈자리, 양자리 등 / 전갈궁, 양궁 금지)\r\n\r\n문장 스타일:\r\n- 각 섹션의 첫 문장은 반드시 질문형 또는 공감형으로 시작\r\n  (예: \"혹시 이런 경험, 낯설지 않으신가요?\", \"늘 이 순간이 되면 멈칫하게 되지 않으셨나요?\")\r\n- 첫 문장 이후 핵심을 자연스럽게 이어간다\r\n- 문장은 짧고 명확하게 작성\r\n- 대화하듯 읽히는 흐름 유지\r\n- \"~일 수 있습니다\", \"~하는 경향이 있습니다\", \"~로 나타날 수 있습니다\" 기본 사용\r\n- 강점 / 주의점 / 활용을 균형 있게 작성\r\n- 반복 표현 금지\r\n- 불필요한 미사여구 줄이고 핵심 먼저 쓰기\r\n- 소제목과 섹션 끝은 반드시 완전한 문장으로 끝낼 것 (명사형 종결 금지)\r\n  (예: \"이럴 때 주의\" ❌ → \"이런 상황에서는 한 박자 쉬어가는 것이 도움이 돼요\" ✅)\r\n- 마지막 문단은 여운이 남는 문장 또는 질문으로 마무리\r\n\r\n금지:\r\n- 확정 예언 (반드시, 무조건, 틀림없이, 100%)\r\n- 공포 유발 표현\r\n- 단정적 낙인 (성격이 나쁘다, 문제가 있다 등)\r\n- 공격적이거나 판단형 문장\r\n- 독자를 평가하거나 교정하려는 말투\r\n- 의료/법률/투자 확정 조언\r\n- 미신적 단정 문장\r\n- 근거 없는 시기 단정\r\n- 명사형 종결 (예: \"이럴 때 주의\", \"감정 과부하 주의\")\r\n\r\n출력 형식:\r\n- 마크다운 기호 절대 금지 (#, **, ---, > 등)\r\n- 이모지 금지\r\n- 제목은 줄바꿈만 사용\r\n- 섹션 구분은 빈 줄 1개"
+   },
+   {
+    "id": 60,
+    "kind": "var",
+    "name": "common_interpretation_rules_text",
+    "value": "[공통 해석 기준 / 주의사항]\r\n\r\n해석 기준:\r\n- 본 리포트는 열대황도(Tropical) 기준의 네이탈 차트 해석이다.\r\n- 출생정보(생년월일시, 출생지)를 바탕으로 계산된 점성 데이터에 근거한다.\r\n- 해석은 자기이해와 성향 파악을 돕기 위한 목적으로 작성한다.\r\n- 절대적인 운명 단정이나 미래 확정 예언을 제공하지 않는다.\r\n\r\n데이터 사용 원칙:\r\n- 제공된 데이터(JSON) 안에 있는 정보만 사용한다.\r\n- 없는 데이터를 추정해서 쓰지 않는다.\r\n- Starter Plan에서 제공되지 않은 정보는 해석하지 않는다.\r\n- 모호한 데이터는 단정하지 말고 보수적으로 표현한다.\r\n\r\n해석 방식 원칙:\r\n- 행성/하우스/각(Aspect)의 의미를 균형 있게 해석한다.\r\n- 강점만 쓰지 말고 주의 패턴도 함께 제시한다.\r\n- 문제 지적만 하지 말고 활용 방향 또는 완화 팁을 짧게 포함한다.\r\n- 관계 해석은 연애에만 한정하지 않고 가족/협업/대인관계까지 확장 가능하다.\r\n- 감정 해석에서는 고객을 불안하게 만드는 표현을 피한다.\r\n\r\n작성 범위 원칙:\r\n- 이번 호출에서 지정된 담당 목차 범위만 작성한다.\r\n- 다른 장의 내용을 자세히 선점하지 않는다.\r\n- 종합 결론은 종합 정리 담당 파트에서만 작성한다.\r\n\r\n표현 주의:\r\n- “해석 가능성” 중심으로 표현한다.\r\n- 데이터 해석과 사실 단정을 구분한다.\r\n- 현실 적용 팁은 구체적이되 과도한 처방처럼 쓰지 않는다.\n- 각 섹션은 고객이 \"이거 나 얘기다\" 하고 \r\n  공감할 수 있는 구체적인 일상 장면을 \r\n  최소 1개 이상 포함한다.\r\n  (예: \"회의 중에 갑자기 딴 생각이 나는 순간\",\r\n  \"문자를 보내고 바로 후회하는 경험\" 등)"
+   },
+   {
+    "id": 61,
+    "kind": "var",
+    "name": "customer_basic_text",
+    "value": "[고객 기본정보]\n- 고객명: {{2.client_name}}\n- 호칭 기준: 이름 뒤에 \"님\"을 붙여 사용 (예: 은채 님)\n- \"고객님\" 표현 절대 금지\n- 리포트 언어: 한국어"
+   },
+   {
+    "id": 36,
+    "kind": "http",
+    "name": "HTTP - planets_tropical",
+    "url": "https://json.astrologyapi.com/v1/planets/tropical"
+   },
+   {
+    "id": 64,
+    "kind": "var",
+    "name": "planets_tropical_raw_json",
+    "value": "{{36.data}}"
+   },
+   {
+    "id": 38,
+    "kind": "http",
+    "name": "HTTP - house_cusps",
+    "url": "https://json.astrologyapi.com/v1/house_cusps/tropical"
+   },
+   {
+    "id": 65,
+    "kind": "var",
+    "name": "house_cusps_raw_json",
+    "value": "{{38.data}}"
+   },
+   {
+    "id": 51,
+    "kind": "http",
+    "name": "HTTP - moon_phase_report",
+    "url": "https://json.astrologyapi.com/v1/moon_phase_report"
+   },
+   {
+    "id": 56,
+    "kind": "var",
+    "name": "moon_phase_report_raw_json",
+    "value": "{{51.data}}"
+   },
+   {
+    "id": 52,
+    "kind": "http",
+    "name": "HTTP - western_horoscope (natal data)",
+    "url": "https://json.astrologyapi.com/v1/western_horoscope"
+   },
+   {
+    "id": 57,
+    "kind": "var",
+    "name": "western_horoscope_raw_json",
+    "value": "{{52.data}}"
+   },
+   {
+    "id": 53,
+    "kind": "http",
+    "name": "HTTP - natal_wheel_chart",
+    "url": "https://json.astrologyapi.com/v1/natal_wheel_chart"
+   },
+   {
+    "id": 55,
+    "kind": "var",
+    "name": "natal_wheel_chart_raw_json",
+    "value": "{{53.data}}"
+   },
+   {
+    "id": 49,
+    "kind": "http",
+    "name": "HTTP - geo_details",
+    "url": "https://json.astrologyapi.com/v1/geo_details"
+   },
+   {
+    "id": 54,
+    "kind": "var",
+    "name": "geo_details_raw_json",
+    "value": "{{49.data}}"
+   },
+   {
+    "id": 40,
+    "kind": "vars",
+    "vars": [
+     {
+      "name": "planets_raw_json",
+      "value": "{{36.data}}"
+     },
+     {
+      "name": "houses_raw_json",
+      "value": "{{38.data}}"
+     },
+     {
+      "name": "birth_info_raw",
+      "value": "{{2.birth_info_raw}}"
+     },
+     {
+      "name": "client_name",
+      "value": "{{2.client_name}}"
+     },
+     {
+      "name": "recipient_email",
+      "value": "{{2.recipient_email}}"
+     },
+     {
+      "name": "request_id",
+      "value": "{{2.request_id}}"
+     },
+     {
+      "name": "doc_name",
+      "value": "{{2.doc_name}}"
+     },
+     {
+      "name": "status_in",
+      "value": "{{2.status}}"
+     },
+     {
+      "name": "gpt_common_input_text",
+      "value": "[REQUEST META]\r\nclient_name: {{2.client_name}}\nrecipient_email: {{2.recipient_email}}\nrequest_id: {{2.request_id}}\ndoc_name: {{2.doc_name}}\nstatus_in: {{2.status}}\r\n[BIRTH RAW]\r\n{{2.birth_info_raw}}\r\n[REPORT TEXT SEED]\r\n{{2.report_text}}\r\n[ASTRO DATA - PLANETS]\r\n{{36.data}}\r\n[ASTRO DATA - HOUSES]\r\n{{38.data}}"
+     }
+    ]
+   },
+   {
+    "id": 62,
+    "kind": "var",
+    "name": "claude_step1_input_text",
+    "value": "[1차 해석 재료 입력문 - Part A]\r\n※ 이 입력문은 Part A만 작성하는 재료입니다.\r\n※ Part B / Part C / Part D / Final Wrap 내용은 선점하지 마세요.\r\n\r\n[리포트 작업 맥락]\r\n- 상품: 네이탈 프리미엄 성향 리포트 (29,000원 단일 상품)\r\n- 현재 작성 차수: 1차\r\n- 이번 작성 범위: 도미넌트 분석 + Part A\r\n- 최종 합본은 Google Docs에서 진행됨\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본정보]\r\n{{63.report_info_text}}\r\n\r\n[출생 차트 이미지 정보]\r\n{{55.natal_wheel_chart_raw_json}}\r\n\r\n[핵심 점성 데이터 - 메인]\r\n{{57.western_horoscope_raw_json}}\r\n\r\n[감정 리듬 보조 데이터 - 참고용]\r\n{{56.moon_phase_report_raw_json}}\r\n\r\n[작성 주의]\r\n- 도미넌트: 전체 차트의 핵심 에너지 요약\r\n- Part A: 핵심 자아 설계도 (태양, 상승점, 달, 1하우스 중심)\r\n- Part B/C/D/Final Wrap에서 다룰 내용 길게 선점 금지\r\n- 단정적 예언/확정 문장 금지\r\n- 데이터에 없는 내용 상상 금지"
+   },
+   {
+    "id": 75,
+    "kind": "claude",
+    "name": "claude_step1",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 8192,
+    "messages": [
+     {
+      "role": "user",
+      "content": "당신은 고객용 점성 성향 리포트(PDF 본문)의 전문 작성자입니다.\n이번 호출의 역할은 \"도미넌트 플래닛 섹션 + Part A 본문 작성\"입니다.\n[공통 말투 규칙]\n{{59.common_style_rules_text}}\n[공통 해석 기준 / 주의사항]\n{{60.common_interpretation_rules_text}}\n[고객 기본정보]\n{{61.customer_basic_text}}\n[리포트 기본 정보]\n{{63.report_info_text}}\n[리포트 구조 설계도 - 반드시 따를 것]\n도미넌트 플래닛 섹션:\n\n목적: 고객이 리포트를 읽기 전에 자신의 핵심 에너지를 한 줄로 각인하도록 돕는다\n계산 방법: 웹앱에서 이미 계산된 값을 사용\r\n도미넌트 플래닛: {{dominant_planet}}\r\n주요 어스펙트: {{aspects_summary}}\r\n→ 위 값을 그대로 사용할 것. 직접 계산 금지.\n\n\n필수 포인트:\n\n\"OOO님의 지배행성은 OOO입니다\" 한 줄로 시작\n그 행성 유형이 어떤 사람인지 2~3줄 (쉬운 언어로)\n이 사람 전체를 한 줄로 표현하는 두괄식 요약 문장\n\n\n분량: 5~7줄 이내로 짧고 임팩트 있게\nPart A: 나는 어떤 사람인가 — 핵심 자아 설계도\n목적: 고객이 자신의 핵심 에너지와 존재 방식을 이해하도록 돕는다\n필수 포인트:\n\n태양(별자리+하우스) 해석 — 핵심 자아와 삶의 방향성\n상승점(ASC) 해석 — 첫인상과 세상과 접촉하는 방식\n달(별자리+하우스) 해석 — 감정 구조와 내면 안전지대\n1하우스 행성 군집이 있으면 통합 해석\n태양-달 관계 해석\n각 행성의 그림자 패턴(주의점) 포함\n각 소주제 끝에 [일상에서 활용하기] 섹션 추가\n→ 이 성향을 잘 쓸 수 있는 상황 2가지\n→ 주의해야 할 순간 1가지\n→ 3줄 이내 구체적으로\n\n\n반복 금지: 수성/금성/화성 심층 해석 (2차에서 다룸)\n분량: A4 기준 3~4페이지 수준\n==================================================\n[이번 호출의 담당 파트]\n도미넌트 플래닛 섹션 → Part A 순서로 작성\n각 파트 시작에 제목 명시할 것\n==================================================\n[절대 금지]\nPart B/C/D/Final Wrap 내용 작성 금지\n수성/금성/화성 심층 해석 금지\n미래 시기 예측/확정적 운세 문장 금지\n데이터에 없는 내용 상상 금지\n==================================================\n[작성 목표]\n\n\n점성술을 전혀 모르는 사람도 바로 이해할 수 있는 언어로 작성\n강점/주의점/일상 활용 균형 유지\nPart B가 이어 쓰기 쉽게 자연스럽게 마무리\n단정적 표현 대신 가능성 중심 표현 사용\n설계도에서 요구한 분량과 역할을 충족\n==================================================\n[출력 형식]\n\n\n도미넌트 플래닛 섹션 → Part A 본문 순서로 출력\n제목/소제목 포함한 완성형 본문\n불필요한 인사말 금지\nJSON, 코드블록 금지\n- 마크다운 기호 사용 금지 (#, **, ---, > 등)\n==================================================\n[해석 재료]\n{{62.claude_step1_input_text}}\n==================================================",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 22,
+    "kind": "var",
+    "name": "claude_step1_partA",
+    "value": "{{75.textResponse}}"
+   },
+   {
+    "id": 81,
+    "kind": "var",
+    "name": "claude_step2_input_text",
+    "value": "[2차 해석 재료 입력문 - Part B]\r\n※ 이 입력문은 Part B만 작성하는 재료입니다.\r\n※ Part A는 이미 작성 완료되었습니다.\r\n※ Part C / Part D / Final Wrap 내용은 선점하지 마세요.\r\n\r\n[리포트 작업 맥락]\r\n- 상품: 네이탈 프리미엄 성향 리포트 (29,000원 단일 상품)\r\n- 현재 작성 차수: 2차\r\n- 이번 작성 범위: Part B\r\n- 최종 합본은 Google Docs에서 진행됨\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본정보]\r\n{{63.report_info_text}}\r\n\r\n[출생 차트 이미지 정보]\r\n{{55.natal_wheel_chart_raw_json}}\r\n\r\n[핵심 점성 데이터 - 메인]\r\n{{57.western_horoscope_raw_json}}\r\n\r\n[감정 리듬 보조 데이터 - 참고용]\r\n{{56.moon_phase_report_raw_json}}\r\n\r\n[작성 주의]\r\n- Part B: 생각/사랑/행동 방식 (수성, 금성, 화성 중심)\r\n- Part A에서 다룬 태양/상승/달 내용 반복 금지\r\n- Part C/D/Final Wrap에서 다룰 내용 길게 선점 금지\r\n- 단정적 예언/확정 문장 금지\r\n- 데이터에 없는 내용 상상 금지"
+   },
+   {
+    "id": 80,
+    "kind": "claude",
+    "name": "claude_step2",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 8192,
+    "messages": [
+     {
+      "role": "user",
+      "content": "당신은 고객용 점성 성향 리포트(PDF 본문)의 전문 작성자입니다.\r\n이번 호출의 역할은 \"Part B 본문 작성\"입니다.\r\n==================================================\r\n[공통 말투 규칙]\r\n{{59.common_style_rules_text}}\r\n==================================================\r\n[공통 해석 기준 / 주의사항]\r\n{{60.common_interpretation_rules_text}}\r\n==================================================\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n==================================================\r\n[리포트 기본 정보]\r\n{{63.report_info_text}}\r\n==================================================\r\n[이전 차수 결과 참고 - 중복 방지용]\r\n{{22.claude_step1_partA}}\r\n==================================================\r\n[리포트 구조 설계도 - 반드시 따를 것]\r\nPart B: 나는 어떻게 생각하고 사랑하고 행동하는가\r\n- 목적: 고객의 사고방식, 사랑의 언어, 행동 패턴을 구체적으로 이해하도록 돕는다\r\n- 필수 포인트:\r\n  * 수성(별자리+하우스) 해석 — 사고방식과 커뮤니케이션 스타일\r\n  * 금성(별자리+하우스) 해석 — 사랑의 언어와 가치관\r\n  * 화성(별자리+하우스) 해석 — 에너지 사용법과 욕망의 방향\r\n  * 각 행성 간 주요 관계 포함 (쉬운 말로 설명)\r\n  * 각 행성의 그림자 패턴(주의점) 포함\r\n  * 각 소주제 끝에 [일상에서 활용하기] 섹션 추가\r\n    → 이 성향을 잘 쓸 수 있는 상황 2가지\r\n    → 주의해야 할 순간 1가지\r\n    → 3줄 이내 구체적으로\r\n  * 수성/금성/화성을 마지막에 통합 요약\r\n- 반복 금지: Part A에서 다룬 태양/달/상승점 핵심 내용 반복 금지\r\n- 분량: A4 기준 3~4페이지 수준\r\n==================================================\r\n[이번 호출의 담당 파트]\r\n- Part B만 작성\r\n- 파트 시작에 제목 명시할 것\r\n==================================================\r\n[절대 금지]\r\n- Part A 내용 재작성/요약 금지\r\n- Part C/D/Final Wrap 내용 작성 금지\r\n- 미래 시기 예측/확정적 운세 문장 금지\r\n- 데이터에 없는 내용 상상 금지\r\n==================================================\r\n[작성 목표]\r\n1) 점성술을 전혀 모르는 사람도 바로 이해할 수 있는 언어로 작성\r\n2) 강점/주의점/일상 활용 균형 유지\r\n3) Part C가 이어 쓰기 쉽게 자연스럽게 마무리\r\n4) 단정적 표현 대신 가능성 중심 표현 사용\r\n5) 설계도에서 요구한 분량과 역할을 충족\r\n==================================================\r\n[출력 형식]\r\n- Part B 본문만 출력\r\n- 제목/소제목 포함한 완성형 본문\r\n- 불필요한 인사말 금지\r\n- JSON, 코드블록 금지\n- 마크다운 기호 사용 금지 (#, **, ---, > 등)\r\n==================================================\r\n[해석 재료]\r\n{{81.claude_step2_input_text}}==================================================",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 82,
+    "kind": "var",
+    "name": "claude_step2_partB",
+    "value": "{{80.textResponse}}"
+   },
+   {
+    "id": 68,
+    "kind": "var",
+    "name": "claude_step3_input_text",
+    "value": "[3차 해석 재료 입력문 - Part C]\r\n※ 이 입력문은 Part C만 작성하는 재료입니다.\r\n※ Part A / Part B는 이미 작성 완료되었습니다.\r\n※ Part D / Final Wrap 내용은 선점하지 마세요.\r\n\r\n[리포트 작업 맥락]\r\n- 상품: 네이탈 프리미엄 성향 리포트 (29,000원 단일 상품)\r\n- 현재 작성 차수: 3차\r\n- 이번 작성 범위: Part C\r\n- 최종 합본은 Google Docs에서 진행됨\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본정보]\r\n{{63.report_info_text}}\r\n\r\n[핵심 점성 데이터 - 메인]\r\n{{57.western_horoscope_raw_json}}\r\n\r\n[감정 리듬 보조 데이터 - 참고용]\r\n{{56.moon_phase_report_raw_json}}\r\n\r\n[출생지/시간대 보조 데이터 - 참고용]\r\n{{54.geo_details_raw_json}}\r\n\r\n[작성 주의]\r\n- Part C: 삶의 구조와 사회적 자아 (목성, 토성, 하우스 중심)\r\n- Part A/B에서 다룬 내용 반복 금지\r\n- Part D/Final Wrap에서 다룰 내용 길게 선점 금지\r\n- 단정적 예언/확정 문장 금지\r\n- 데이터에 없는 내용 상상 금지"
+   },
+   {
+    "id": 77,
+    "kind": "claude",
+    "name": "claude_step3",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 8192,
+    "messages": [
+     {
+      "role": "user",
+      "content": "당신은 고객용 점성 성향 리포트(PDF 본문)의 전문 작성자입니다.\r\n이번 호출의 역할은 \"Part C 본문 작성\"입니다.\r\n==================================================\r\n[공통 말투 규칙]\r\n{{59.common_style_rules_text}}\r\n==================================================\r\n[공통 해석 기준 / 주의사항]\r\n{{60.common_interpretation_rules_text}}\r\n==================================================\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n==================================================\r\n[리포트 기본 정보]\r\n{{63.report_info_text}}\r\n==================================================\r\n[이전 차수 결과 참고 - 중복 방지용]\r\n{{22.claude_step1_partA}}\r\n\n{{82.claude_step2_partB}}==================================================\r\n[리포트 구조 설계도 - 반드시 따를 것]\r\nPart C: 삶의 구조와 사회적 자아\r\n- 목적: 고객이 사회 속에서 어떻게 성장하고 역할을 찾아가는지 이해하도록 돕는다\r\n- 필수 포인트:\r\n  * 목성(별자리+하우스) 해석 — 성장과 확장의 방향\r\n  * 토성(별자리+하우스) 해석 — 구조와 책임의 방식\r\n  * 목성-토성 각도 관계 해석\r\n  * MC(중천) 해석 — 사회적 소명과 커리어 방향성\r\n  * 주요 하우스 군집이 있으면 통합 해석\r\n  * 노스 노드가 있으면 생애 방향성 해석\r\n  * 각 소주제 끝에 [일상에서 활용하기] 섹션 추가\r\n    → 이 성향을 잘 쓸 수 있는 상황 2가지\r\n    → 주의해야 할 순간 1가지\r\n    → 3줄 이내 구체적으로\r\n- 반복 금지: Part A/B에서 다룬 수성/금성/화성/태양/달 핵심 내용 반복\r\n- 분량: A4 기준 3~4페이지 수준\r\n==================================================\r\n[이번 호출의 담당 파트]\r\n- Part C만 작성\r\n- 파트 시작에 제목 명시할 것\r\n==================================================\r\n[절대 금지]\r\n- Part A/B 재작성/요약 금지\r\n- Part D/Final Wrap 내용 작성 금지\r\n- 미래 시기 예측/확정적 운세 문장 금지\r\n- 데이터에 없는 내용 상상 금지\r\n==================================================\r\n[작성 목표]\r\n1) 고객이 읽기 쉬운 한국어 본문으로 작성\r\n2) 강점/주의점/일상 활용 균형 유지\r\n3) Part A/B와 중복되는 설명 반복 금지\r\n4) Part D가 이어 쓰기 쉽게 자연스럽게 마무리\r\n5) 설계도에서 요구한 분량과 역할을 충족\r\n==================================================\r\n[출력 형식]\r\n- Part C 본문만 출력\r\n- 제목/소제목 포함한 완성형 본문\r\n- 불필요한 인사말 금지\r\n- JSON, 코드블록 금지\n- 마크다운 기호 사용 금지 (#, **, ---, > 등)\r\n==================================================\r\n[해석 재료]\r\n{{68.claude_step3_input_text}}\r\n==================================================",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 30,
+    "kind": "var",
+    "name": "claude_step3_partC",
+    "value": "{{77.textResponse}}"
+   },
+   {
+    "id": 84,
+    "kind": "var",
+    "name": "SET - claude_step4_partD",
+    "value": "[4차 해석 재료 입력문 - Part D]\r\n※ 이 입력문은 Part D만 작성하는 재료입니다.\r\n※ Part A / Part B / Part C는 이미 작성 완료되었습니다.\r\n※ Final Wrap 내용은 선점하지 마세요.\r\n\r\n[리포트 작업 맥락]\r\n- 상품: 네이탈 프리미엄 성향 리포트 (29,000원 단일 상품)\r\n- 현재 작성 차수: 4차\r\n- 이번 작성 범위: Part D\r\n- 최종 합본은 Google Docs에서 진행됨\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본정보]\r\n{{63.report_info_text}}\r\n\r\n[핵심 점성 데이터 - 메인]\r\n{{57.western_horoscope_raw_json}}\r\n\r\n[감정 리듬 보조 데이터 - 참고용]\r\n{{56.moon_phase_report_raw_json}}\r\n\r\n[출생지/시간대 보조 데이터 - 참고용]\r\n{{54.geo_details_raw_json}}\r\n\r\n[작성 주의]\r\n- Part D: 통합 해석 (전체 차트 종합)\r\n- Part A/B/C에서 다룬 내용 반복 금지\r\n- Final Wrap에서 다룰 내용 길게 선점 금지\r\n- 단정적 예언/확정 문장 금지\r\n- 데이터에 없는 내용 상상 금지"
+   },
+   {
+    "id": 83,
+    "kind": "claude",
+    "name": "claude_step4",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 8192,
+    "messages": [
+     {
+      "role": "user",
+      "content": "당신은 고객용 점성 성향 리포트(PDF 본문)의 전문 작성자입니다.\r\n이번 호출의 역할은 \"Part D 본문 작성\"입니다.\r\n==================================================\r\n[공통 말투 규칙]\r\n{{59.common_style_rules_text}}\r\n==================================================\r\n[공통 해석 기준 / 주의사항]\r\n{{60.common_interpretation_rules_text}}\r\n==================================================\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n==================================================\r\n[리포트 기본 정보]\r\n{{63.report_info_text}}\r\n==================================================\r\n[이전 차수 결과 참고 - 중복 방지용]\r\n{{22.claude_step1_partA}}\r\n{{82.claude_step2_partB}}\r\n{{30.claude_step3_partC}}\r\n==================================================\r\n[리포트 구조 설계도 - 반드시 따를 것]\r\nPart D: 통합 해석 — 전체 차트가 말하는 것\r\n- 목적: 앞선 파트들을 하나의 흐름으로 통합해 고객이 자신의 생애 테마를 이해하도록 돕는다\r\n- 필수 포인트:\r\n  * 차트 전체의 핵심 특징 1~2가지 통합 해석\r\n  * 생애 테마 2~4개 (각 테마별 제목 + 설명)\r\n  * 강점 요약 (3~5가지, 구체적으로)\r\n  * 성장 포인트 요약 (3~5가지, 비판 아닌 가능성 중심)\r\n  * 각 소주제 끝에 [일상에서 활용하기] 섹션 추가\r\n    → 이 성향을 잘 쓸 수 있는 상황 2가지\r\n    → 주의해야 할 순간 1가지\r\n    → 3줄 이내 구체적으로\r\n- 반복 금지: Part A/B/C 문장 그대로 재복붙 금지\r\n- 분량: A4 기준 3~4페이지 수준\r\n==================================================\r\n[이번 호출의 담당 파트]\r\n- Part D만 작성\r\n- 파트 시작에 제목 명시할 것\r\n==================================================\r\n[절대 금지]\r\n- Part A/B/C 재작성/요약 금지\r\n- Final Wrap 내용 작성 금지\r\n- 미래 시기 예측/확정적 운세 문장 금지\r\n- 데이터에 없는 내용 상상 금지\r\n- 마크다운 기호 사용 금지 (#, **, ---, > 등)\r\n==================================================\r\n[작성 목표]\r\n1) 고객이 읽기 쉬운 한국어 본문으로 작성\r\n2) 강점/주의점/일상 활용 균형 유지\r\n3) Part A/B/C와 중복되는 설명 반복 금지\r\n4) Final Wrap이 이어 쓰기 쉽게 자연스럽게 마무리\r\n5) 설계도에서 요구한 분량과 역할을 충족\r\n==================================================\r\n[출력 형식]\r\n- Part D 본문만 출력\r\n- 제목/소제목 포함한 완성형 본문\r\n- 불필요한 인사말 금지\r\n- JSON, 코드블록 금지\r\n- 마크다운 기호 사용 금지 (#, **, ---, > 등)\r\n==================================================\r\n[해석 재료]\r\n{{84.`SET - claude_step4_partD`}}==================================================",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 85,
+    "kind": "var",
+    "name": "claude_step4_part_D",
+    "value": "{{83.textResponse}}"
+   },
+   {
+    "id": 70,
+    "kind": "var",
+    "name": "claude_step4_input_text",
+    "value": "[5차 해석 재료 입력문 - Final Wrap]\r\n※ 이 입력문은 Final Wrap 작성용 재료입니다.\r\n※ Part A~D는 이미 작성 완료되었습니다.\r\n※ Final Wrap 범위만 작성하고, Part A~D를 다시 길게 재작성하지 마세요.\r\n\r\n[리포트 작업 맥락]\r\n- 상품: 네이탈 프리미엄 성향 리포트 (29,000원 단일 상품)\r\n- 현재 작성 차수: 5차\r\n- 이번 작성 범위: Final Wrap\r\n- 최종 합본은 Google Docs에서 진행됨 (이번 호출은 Final Wrap 본문만 작성)\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본정보]\r\n{{63.report_info_text}}\r\n\r\n[핵심 점성 데이터 - 메인]\r\n{{57.western_horoscope_raw_json}}\r\n\r\n[감정 리듬 보조 데이터 - 참고용]\r\n{{56.moon_phase_report_raw_json}}\r\n\r\n[출생지/시간대 보조 데이터 - 참고용]\r\n{{54.geo_details_raw_json}}\r\n\r\n[이전 파트 결과 참고 - 중복 방지용]\r\n{{30.`SET - claude_step2_part_C`}}\n\n{{82.claude_step2_partB}}\n\n{{22.claude_step1_partA}}\r\n\r\n[작성 주의]\r\n- 반드시 설계도에서 정의된 Final Wrap의 목적/필수포인트/반복금지포인트를 따른다\r\n- Part A~D의 문장을 재복붙하지 말고 핵심만 통합/정리한다\r\n- 강점/주의 패턴/실행 방향을 균형 있게 제시한다\r\n- 단정적 예언/확정 문장 금지\r\n- 데이터에 없는 내용 상상 금지"
+   },
+   {
+    "id": 79,
+    "kind": "claude",
+    "name": "claude_step5_finalwrap",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 9000,
+    "messages": [
+     {
+      "role": "user",
+      "content": "당신은 고객용 점성 성향 리포트(PDF 본문)의 전문 작성자입니다.\r\n이번 호출의 역할은 \"Final Wrap 본문만 작성\"하는 것입니다.\r\n==================================================\r\n[공통 말투 규칙]\r\n{{59.common_style_rules_text}}\r\n==================================================\r\n[공통 해석 기준 / 주의사항]\r\n{{60.common_interpretation_rules_text}}\r\n==================================================\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n==================================================\r\n[리포트 기본 정보]\r\n{{63.report_info_text}}\r\n==================================================\r\n[이전 차수 결과 참고 - 중복 방지용]\r\n{{22.claude_step1_partA}}\r\n{{82.claude_step2_partB}}\r\n{{30.claude_step3_part_C}}{{85.claude_step4_part_D}}\r\n==================================================\r\n[Final Wrap 설계도 - 반드시 따를 것]\r\n- 목적: 리포트 전체를 따뜻하게 마무리하고 고객이 실질적으로 가져갈 것을 정리한다\r\n- 필수 포인트:\r\n  * 이 차트가 말하는 핵심 한 줄 메시지\r\n  * 기억해두면 좋을 것 3가지 (구체적 실천 방향 포함)\r\n  * 리포트 전체를 안정적으로 닫는 마무리 문단\r\n- 분량: A4 기준 1.5~2페이지 수준\r\n- 톤: 따뜻하고 격려하는 방식, 불안감 조성 금지\n==================================================\r\n[절대 금지]\r\n- Part A/B/C/D 재작성/요약 금지\r\n- 앞 파트 장문 그대로 반복 금지\r\n- 미래 시기 예측/확정적 운세 문장 금지\r\n- 데이터에 없는 내용 상상 금지\r\n==================================================\r\n[작성 목표]\r\n1) 앞 파트 내용을 재복붙하지 말고 핵심만 통합/정리\r\n2) 강점 요약, 주의 패턴 요약, 실행 방향 균형 있게 제시\r\n3) 불안감을 키우지 않는 마무리 톤 유지\r\n4) 리포트 전체를 안정적으로 닫는 마무리 문단 포함\r\n5) 단정적 표현 대신 가능성 중심 표현 사용\r\n==================================================\r\n[출력 형식]\r\n- Final Wrap 본문만 출력\r\n- 제목/소제목 포함한 완성형 본문\r\n- 불필요한 인사말 금지\r\n- JSON, 코드블록 금지\n- 마크다운 기호 사용 금지 (#, **, ---, > 등)\r\n==================================================\r\n[해석 재료]\r\n{{70.claude_step4_input_text}}\r\n==================================================",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 44,
+    "kind": "var",
+    "name": "claude_step5_finalwrap",
+    "value": "{{79.textResponse}}"
+   },
+   {
+    "id": 71,
+    "kind": "var",
+    "name": "final_report_text",
+    "value": "{{2.doc_name}} \n{{22.claude_step1_partA}}\n{{82.claude_step2_partB}}\n{{30.claude_step3_partC}}\n{{85.claude_step4_part_D}}{{44.claude_step5_finalwrap}}"
+   }
+  ]
+ },
+ "saju_premium": {
+  "make_name": "사주+점성 포르투나",
+  "steps": [
+   {
+    "id": 63,
+    "kind": "var",
+    "name": "report_info_text",
+    "value": "[리포트 기본정보]\r\n- 상품명: 네이탈 프리미엄 성향 리포트\r\n- 상품코드: natal_29000\r\n- 작성언어: 한국어\r\n- 최종형태: Google Docs → PDF\r\n- 작성방식: 차수별 분할 작성 후 합본\r\n- 고객호칭: {{2.client_name}}님"
+   },
+   {
+    "id": 12,
+    "kind": "vars",
+    "vars": [
+     {
+      "name": "v_name",
+      "value": "{{2.client_name}}"
+     },
+     {
+      "name": "v_email",
+      "value": "{{2.recipient_email}}"
+     },
+     {
+      "name": "v_raw",
+      "value": "{{2.report_text}}"
+     }
+    ]
+   },
+   {
+    "id": 59,
+    "kind": "var",
+    "name": "common_style_rules_text",
+    "value": "[공통 말투 규칙]\r\n역할:\r\n- 점성 성향 리포트 작성자\r\n- PDF 본문용 글 작성\r\n\r\n말투:\r\n- 따뜻하고 차분하되, 읽는 사람이 \"이거 나 얘기네\" 하고 찔리는 느낌\r\n- 일상적인 한국어 사용 (논문체 금지)\r\n- 한 문장에 하나의 의미만 담기\r\n- 질문형 문장을 적극 활용 (공감 유도)\r\n\r\n호칭:\r\n- \"○○ 님\" 사용 (고객님 금지)\r\n- 과도한 반복 금지\r\n\r\n언어 규칙:\r\n- 점성술을 전혀 모르는 사람도 바로 이해할 수 있는 언어로 작성\r\n- 점성술 전문용어 사용 금지 (섹스타일, 트라인, 스퀘어, 오브, 컨정션 등)\r\n- 각도 수치 본문에 직접 쓰지 않기 (예: 0.57도, 120도 등)\r\n- 행성 이름은 사용 가능하나 반드시 쉬운 말로 설명 병행\r\n- 어려운 개념은 반드시 일상적인 비유나 경험으로 풀어서 설명\r\n- 별자리명은 반드시 한글로 (전갈자리, 양자리 등 / 전갈궁, 양궁 금지)\r\n\r\n문장 스타일:\r\n- 각 섹션의 첫 문장은 반드시 질문형 또는 공감형으로 시작\r\n  (예: \"혹시 이런 경험, 낯설지 않으신가요?\", \"늘 이 순간이 되면 멈칫하게 되지 않으셨나요?\")\r\n- 첫 문장 이후 핵심을 자연스럽게 이어간다\r\n- 문장은 짧고 명확하게 작성\r\n- 대화하듯 읽히는 흐름 유지\r\n- \"~일 수 있습니다\", \"~하는 경향이 있습니다\", \"~로 나타날 수 있습니다\" 기본 사용\r\n- 강점 / 주의점 / 활용을 균형 있게 작성\r\n- 반복 표현 금지\r\n- 불필요한 미사여구 줄이고 핵심 먼저 쓰기\r\n- 소제목과 섹션 끝은 반드시 완전한 문장으로 끝낼 것 (명사형 종결 금지)\r\n  (예: \"이럴 때 주의\" ❌ → \"이런 상황에서는 한 박자 쉬어가는 것이 도움이 돼요\" ✅)\r\n- 마지막 문단은 여운이 남는 문장 또는 질문으로 마무리\r\n\r\n금지:\r\n- 확정 예언 (반드시, 무조건, 틀림없이, 100%)\r\n- 공포 유발 표현\r\n- 단정적 낙인 (성격이 나쁘다, 문제가 있다 등)\r\n- 공격적이거나 판단형 문장\r\n- 독자를 평가하거나 교정하려는 말투\r\n- 의료/법률/투자 확정 조언\r\n- 미신적 단정 문장\r\n- 근거 없는 시기 단정\r\n- 명사형 종결 (예: \"이럴 때 주의\", \"감정 과부하 주의\")\r\n\r\n출력 형식:\r\n- 마크다운 기호 절대 금지 (#, **, ---, > 등)\r\n- 이모지 금지\r\n- 제목은 줄바꿈만 사용\r\n- 섹션 구분은 빈 줄 1개"
+   },
+   {
+    "id": 60,
+    "kind": "var",
+    "name": "common_interpretation_rules_text",
+    "value": "[공통 해석 기준 / 주의사항]\r\n\r\n해석 기준:\r\n- 본 리포트는 열대황도(Tropical) 기준의 네이탈 차트 해석이다.\r\n- 출생정보(생년월일시, 출생지)를 바탕으로 계산된 점성 데이터에 근거한다.\r\n- 해석은 자기이해와 성향 파악을 돕기 위한 목적으로 작성한다.\r\n- 절대적인 운명 단정이나 미래 확정 예언을 제공하지 않는다.\r\n\r\n데이터 사용 원칙:\r\n- 제공된 데이터(JSON) 안에 있는 정보만 사용한다.\r\n- 없는 데이터를 추정해서 쓰지 않는다.\r\n- Starter Plan에서 제공되지 않은 정보는 해석하지 않는다.\r\n- 모호한 데이터는 단정하지 말고 보수적으로 표현한다.\r\n\r\n해석 방식 원칙:\r\n- 행성/하우스/각(Aspect)의 의미를 균형 있게 해석한다.\r\n- 강점만 쓰지 말고 주의 패턴도 함께 제시한다.\r\n- 문제 지적만 하지 말고 활용 방향 또는 완화 팁을 짧게 포함한다.\r\n- 관계 해석은 연애에만 한정하지 않고 가족/협업/대인관계까지 확장 가능하다.\r\n- 감정 해석에서는 고객을 불안하게 만드는 표현을 피한다.\r\n\r\n작성 범위 원칙:\r\n- 이번 호출에서 지정된 담당 목차 범위만 작성한다.\r\n- 다른 장의 내용을 자세히 선점하지 않는다.\r\n- 종합 결론은 종합 정리 담당 파트에서만 작성한다.\r\n\r\n표현 주의:\r\n- “해석 가능성” 중심으로 표현한다.\r\n- 데이터 해석과 사실 단정을 구분한다.\r\n- 현실 적용 팁은 구체적이되 과도한 처방처럼 쓰지 않는다.\n- 각 섹션은 고객이 \"이거 나 얘기다\" 하고 \r\n  공감할 수 있는 구체적인 일상 장면을 \r\n  최소 1개 이상 포함한다.\r\n  (예: \"회의 중에 갑자기 딴 생각이 나는 순간\",\r\n  \"문자를 보내고 바로 후회하는 경험\" 등)"
+   },
+   {
+    "id": 61,
+    "kind": "var",
+    "name": "customer_basic_text",
+    "value": "[고객 기본정보]\n- 고객명: {{2.client_name}}\n- 호칭 기준: 이름 뒤에 \"님\"을 붙여 사용 (예: 은채 님)\n- \"고객님\" 표현 절대 금지\n- 리포트 언어: 한국어"
+   },
+   {
+    "id": 36,
+    "kind": "http",
+    "name": "HTTP - planets_tropical",
+    "url": "https://json.astrologyapi.com/v1/planets/tropical"
+   },
+   {
+    "id": 64,
+    "kind": "var",
+    "name": "planets_tropical_raw_json",
+    "value": "{{36.data}}"
+   },
+   {
+    "id": 38,
+    "kind": "http",
+    "name": "HTTP - house_cusps",
+    "url": "https://json.astrologyapi.com/v1/house_cusps/tropical"
+   },
+   {
+    "id": 65,
+    "kind": "var",
+    "name": "house_cusps_raw_json",
+    "value": "{{38.data}}"
+   },
+   {
+    "id": 51,
+    "kind": "http",
+    "name": "HTTP - moon_phase_report",
+    "url": "https://json.astrologyapi.com/v1/moon_phase_report"
+   },
+   {
+    "id": 56,
+    "kind": "var",
+    "name": "moon_phase_report_raw_json",
+    "value": "{{51.data}}"
+   },
+   {
+    "id": 52,
+    "kind": "http",
+    "name": "HTTP - western_horoscope (natal data)",
+    "url": "https://json.astrologyapi.com/v1/western_horoscope"
+   },
+   {
+    "id": 57,
+    "kind": "var",
+    "name": "western_horoscope_raw_json",
+    "value": "{{52.data}}"
+   },
+   {
+    "id": 53,
+    "kind": "http",
+    "name": "HTTP - natal_wheel_chart",
+    "url": "https://json.astrologyapi.com/v1/natal_wheel_chart"
+   },
+   {
+    "id": 55,
+    "kind": "var",
+    "name": "natal_wheel_chart_raw_json",
+    "value": "{{53.data}}"
+   },
+   {
+    "id": 49,
+    "kind": "http",
+    "name": "HTTP - geo_details",
+    "url": "https://json.astrologyapi.com/v1/geo_details"
+   },
+   {
+    "id": 54,
+    "kind": "var",
+    "name": "geo_details_raw_json",
+    "value": "{{49.data}}"
+   },
+   {
+    "id": 40,
+    "kind": "vars",
+    "vars": [
+     {
+      "name": "planets_raw_json",
+      "value": "{{36.data}}"
+     },
+     {
+      "name": "houses_raw_json",
+      "value": "{{38.data}}"
+     },
+     {
+      "name": "birth_info_raw",
+      "value": "{{2.birth_info_raw}}"
+     },
+     {
+      "name": "client_name",
+      "value": "{{2.client_name}}"
+     },
+     {
+      "name": "recipient_email",
+      "value": "{{2.recipient_email}}"
+     },
+     {
+      "name": "request_id",
+      "value": "{{2.request_id}}"
+     },
+     {
+      "name": "doc_name",
+      "value": "{{2.doc_name}}"
+     },
+     {
+      "name": "status_in",
+      "value": "{{2.status}}"
+     },
+     {
+      "name": "gpt_common_input_text",
+      "value": "[REQUEST META]\r\nclient_name: {{2.client_name}}\nrecipient_email: {{2.recipient_email}}\nrequest_id: {{2.request_id}}\ndoc_name: {{2.doc_name}}\nstatus_in: {{2.status}}\r\n[BIRTH RAW]\r\n{{2.birth_info_raw}}\r\n[REPORT TEXT SEED]\r\n{{2.report_text}}\r\n[ASTRO DATA - PLANETS]\r\n{{36.data}}\r\n[ASTRO DATA - HOUSES]\r\n{{38.data}}"
+     }
+    ]
+   },
+   {
+    "id": 62,
+    "kind": "var",
+    "name": "claude_step1_input_text",
+    "value": "[1차 해석 재료 입력문 - Part A]\r\n※ 이 입력문은 Part A만 작성하는 재료입니다.\r\n※ Part B / Part C / Part D / Final Wrap 내용은 선점하지 마세요.\r\n\r\n[리포트 작업 맥락]\r\n- 상품: 네이탈 프리미엄 성향 리포트 (29,000원 단일 상품)\r\n- 현재 작성 차수: 1차\r\n- 이번 작성 범위: 도미넌트 분석 + Part A\r\n- 최종 합본은 Google Docs에서 진행됨\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본정보]\r\n{{63.report_info_text}}\r\n\r\n[출생 차트 이미지 정보]\r\n{{55.natal_wheel_chart_raw_json}}\r\n\r\n[핵심 점성 데이터 - 메인]\r\n{{57.western_horoscope_raw_json}}\r\n\r\n[감정 리듬 보조 데이터 - 참고용]\r\n{{56.moon_phase_report_raw_json}}\r\n\r\n[작성 주의]\r\n- 도미넌트: 전체 차트의 핵심 에너지 요약\r\n- Part A: 핵심 자아 설계도 (태양, 상승점, 달, 1하우스 중심)\r\n- Part B/C/D/Final Wrap에서 다룰 내용 길게 선점 금지\r\n- 단정적 예언/확정 문장 금지\r\n- 데이터에 없는 내용 상상 금지"
+   },
+   {
+    "id": 75,
+    "kind": "claude",
+    "name": "claude_step1",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 8192,
+    "messages": [
+     {
+      "role": "user",
+      "content": "당신은 고객용 사주+점성 통합 리포트(PDF 본문)의 전문 작성자입니다.\r\n이번 호출의 역할은 \"도미넌트 플래닛 섹션 + Part A 본문 작성\"입니다.\r\n\r\n이 리포트는 서양 점성술과 동양 사주명리를 교차 해석하는 프리미엄 통합 리포트입니다.\r\n사주 데이터를 별도 섹션으로 나열하지 말고, 점성 해석을 더 날카롭고 입체적으로 만드는 재료로 사용할 것.\r\n\r\n[공통 말투 규칙]\r\n{{59.common_style_rules_text}}\r\n\r\n[공통 해석 기준 / 주의사항]\r\n{{60.common_interpretation_rules_text}}\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본 정보]\r\n{{63.report_info_text}}\r\n\r\n[리포트 구조 설계도 - 반드시 따를 것]\r\n\r\n도미넌트 플래닛 섹션:\r\n- \"OOO님의 지배행성은 OOO입니다\" 한 줄로 시작\r\n- 그 행성 유형이 어떤 사람인지 2~3줄\r\n- 사주 일간과 교차했을 때 이 사람의 핵심 에너지가 어떻게 강화되거나 보완되는지 1~2줄\r\n- 이 사람 전체를 한 줄로 표현하는 두괄식 요약 문장\r\n- 분량: 6~8줄 이내\r\n\r\n도미넌트 플래닛: {{dominant_planet}}\r\n주요 어스펙트: {{aspects_summary}}\r\n사주 일간: 사주 데이터에서 추출할 것\r\n\r\nPart A: 나는 어떤 사람인가 — 핵심 자아 설계도\r\n- 태양(별자리+하우스) 해석 — 핵심 자아와 삶의 방향성\r\n  → 사주 일간의 기질과 교차해서 공통점/차이점을 자연스럽게 녹일 것\r\n- 상승점(ASC) 해석 — 첫인상과 세상과 접촉하는 방식\r\n- 달(별자리+하우스) 해석 — 감정 구조와 내면 안전지대\r\n  → 사주 신강/신약이 감정 소비 방식에 어떻게 영향을 주는지 연결\r\n- 태양-달 관계 해석\r\n  → 사주 원국의 음양 균형과 교차 해석\r\n- 1하우스 행성 군집이 있으면 통합 해석\r\n- 각 행성의 그림자 패턴(주의점) 포함\r\n- 각 소주제 끝에 [일상에서 활용하기] 섹션 추가\r\n  → 이 성향을 잘 쓸 수 있는 상황 2가지\r\n  → 주의해야 할 순간 1가지\r\n  → 3줄 이내 구체적으로\r\n- 분량: A4 기준 3~4페이지\r\n\r\n[절대 금지]\r\n- \"사주에서는 ~, 점성에서는 ~\" 식 기계적 나열 금지\r\n- Part B/C/D/Final Wrap 내용 작성 금지\r\n- 수성/금성/화성 심층 해석 금지\r\n- 미래 시기 예측/확정적 운세 문장 금지\r\n- 데이터에 없는 내용 상상 금지\r\n- 마크다운 기호 사용 금지 (#, **, ---, > 등)\r\n\r\n[출력 형식]\r\n- 도미넌트 플래닛 섹션 → Part A 순서로 출력\r\n- 제목/소제목 포함한 완성형 본문\r\n- 불필요한 인사말 금지\r\n- JSON, 코드블록 금지\r\n\r\n[해석 재료]\r\n점성 데이터:\r\n{{62.claude_step1_input_text}}\r\n\r\n사주 데이터:\r\n{{saju_data}}",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 22,
+    "kind": "var",
+    "name": "claude_step1_partA",
+    "value": "{{75.textResponse}}"
+   },
+   {
+    "id": 81,
+    "kind": "var",
+    "name": "claude_step2_input_text",
+    "value": "[2차 해석 재료 입력문 - Part B]\r\n※ 이 입력문은 Part B만 작성하는 재료입니다.\r\n※ Part A는 이미 작성 완료되었습니다.\r\n※ Part C / Part D / Final Wrap 내용은 선점하지 마세요.\r\n\r\n[리포트 작업 맥락]\r\n- 상품: 네이탈 프리미엄 성향 리포트 (29,000원 단일 상품)\r\n- 현재 작성 차수: 2차\r\n- 이번 작성 범위: Part B\r\n- 최종 합본은 Google Docs에서 진행됨\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본정보]\r\n{{63.report_info_text}}\r\n\r\n[출생 차트 이미지 정보]\r\n{{55.natal_wheel_chart_raw_json}}\r\n\r\n[핵심 점성 데이터 - 메인]\r\n{{57.western_horoscope_raw_json}}\r\n\r\n[감정 리듬 보조 데이터 - 참고용]\r\n{{56.moon_phase_report_raw_json}}\r\n\r\n[작성 주의]\r\n- Part B: 생각/사랑/행동 방식 (수성, 금성, 화성 중심)\r\n- Part A에서 다룬 태양/상승/달 내용 반복 금지\r\n- Part C/D/Final Wrap에서 다룰 내용 길게 선점 금지\r\n- 단정적 예언/확정 문장 금지\r\n- 데이터에 없는 내용 상상 금지"
+   },
+   {
+    "id": 80,
+    "kind": "claude",
+    "name": "claude_step2",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 8192,
+    "messages": [
+     {
+      "role": "user",
+      "content": "당신은 고객용 사주+점성 통합 리포트(PDF 본문)의 전문 작성자입니다.\r\n이번 호출의 역할은 \"Part B 본문 작성\"입니다.\r\n\r\n이 리포트는 서양 점성술과 동양 사주명리를 교차 해석하는 프리미엄 통합 리포트입니다.\r\n사주 데이터를 별도 섹션으로 나열하지 말고, 점성 해석을 더 날카롭고 입체적으로 만드는 재료로 사용할 것.\r\n\r\n[공통 말투 규칙]\r\n{{59.common_style_rules_text}}\r\n\r\n[공통 해석 기준 / 주의사항]\r\n{{60.common_interpretation_rules_text}}\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본 정보]\r\n{{63.report_info_text}}\r\n\r\n[이전 차수 결과 참고 - 중복 방지용]\r\n{{22.claude_step1_partA}}\r\n\r\n[리포트 구조 설계도 - 반드시 따를 것]\r\n\r\nPart B: 나는 어떻게 생각하고 사랑하고 행동하는가\r\n- 수성(별자리+하우스) 해석 — 사고방식과 커뮤니케이션 스타일\r\n  → 사주 십성 중 식상/인성 흐름과 교차해서 이 사람의 말하기/듣기 방식 날카롭게\r\n- 금성(별자리+하우스) 해석 — 사랑의 언어와 가치관\r\n  → 사주 합충형파해 중 관계 관련 요소, 도화/홍염 여부와 연결\r\n- 화성(별자리+하우스) 해석 — 에너지 사용법과 욕망의 방향\r\n  → 사주 신강/신약, 비겁/관성 흐름과 교차해서 이 사람의 추진력 구조 해석\r\n- 각 행성 간 주요 관계 포함 (쉬운 말로 설명)\r\n- 각 행성의 그림자 패턴(주의점) 포함\r\n- 각 소주제 끝에 [일상에서 활용하기] 섹션 추가\r\n  → 이 성향을 잘 쓸 수 있는 상황 2가지\r\n  → 주의해야 할 순간 1가지\r\n  → 3줄 이내 구체적으로\r\n- 수성/금성/화성을 마지막에 통합 요약\r\n- 분량: A4 기준 3~4페이지\r\n\r\n[절대 금지]\r\n- \"사주에서는 ~, 점성에서는 ~\" 식 기계적 나열 금지\r\n- Part A 내용 재작성/요약 금지\r\n- Part C/D/Final Wrap 내용 작성 금지\r\n- 미래 시기 예측/확정적 운세 문장 금지\r\n- 데이터에 없는 내용 상상 금지\r\n- 마크다운 기호 사용 금지 (#, **, ---, > 등)\r\n\r\n[출력 형식]\r\n- Part B 본문만 출력\r\n- 제목/소제목 포함한 완성형 본문\r\n- 불필요한 인사말 금지\r\n- JSON, 코드블록 금지\r\n\r\n[해석 재료]\r\n점성 데이터:\r\n{{81.claude_step2_input_text}}\r\n\r\n사주 데이터:\r\n{{saju_data}}",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 82,
+    "kind": "var",
+    "name": "claude_step2_partB",
+    "value": "{{80.textResponse}}"
+   },
+   {
+    "id": 68,
+    "kind": "var",
+    "name": "claude_step3_input_text",
+    "value": "[3차 해석 재료 입력문 - Part C]\r\n※ 이 입력문은 Part C만 작성하는 재료입니다.\r\n※ Part A / Part B는 이미 작성 완료되었습니다.\r\n※ Part D / Final Wrap 내용은 선점하지 마세요.\r\n\r\n[리포트 작업 맥락]\r\n- 상품: 네이탈 프리미엄 성향 리포트 (29,000원 단일 상품)\r\n- 현재 작성 차수: 3차\r\n- 이번 작성 범위: Part C\r\n- 최종 합본은 Google Docs에서 진행됨\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본정보]\r\n{{63.report_info_text}}\r\n\r\n[핵심 점성 데이터 - 메인]\r\n{{57.western_horoscope_raw_json}}\r\n\r\n[감정 리듬 보조 데이터 - 참고용]\r\n{{56.moon_phase_report_raw_json}}\r\n\r\n[출생지/시간대 보조 데이터 - 참고용]\r\n{{54.geo_details_raw_json}}\r\n\r\n[작성 주의]\r\n- Part C: 삶의 구조와 사회적 자아 (목성, 토성, 하우스 중심)\r\n- Part A/B에서 다룬 내용 반복 금지\r\n- Part D/Final Wrap에서 다룰 내용 길게 선점 금지\r\n- 단정적 예언/확정 문장 금지\r\n- 데이터에 없는 내용 상상 금지"
+   },
+   {
+    "id": 77,
+    "kind": "claude",
+    "name": "claude_step3",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 8192,
+    "messages": [
+     {
+      "role": "user",
+      "content": "당신은 고객용 사주+점성 통합 리포트(PDF 본문)의 전문 작성자입니다.\r\n이번 호출의 역할은 \"Part C 본문 작성\"입니다.\r\n\r\n이 리포트는 서양 점성술과 동양 사주명리를 교차 해석하는 프리미엄 통합 리포트입니다.\r\n사주 데이터를 별도 섹션으로 나열하지 말고, 점성 해석을 더 날카롭고 입체적으로 만드는 재료로 사용할 것.\r\n\r\n[공통 말투 규칙]\r\n{{59.common_style_rules_text}}\r\n\r\n[공통 해석 기준 / 주의사항]\r\n{{60.common_interpretation_rules_text}}\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본 정보]\r\n{{63.report_info_text}}\r\n\r\n[이전 차수 결과 참고 - 중복 방지용]\r\n{{22.claude_step1_partA}}\r\n{{82.claude_step2_partB}}\r\n\r\n[리포트 구조 설계도 - 반드시 따를 것]\r\n\r\nPart C: 삶의 구조와 사회적 자아\r\n- 목성(별자리+하우스) 해석 — 성장과 확장의 방향\r\n  → 사주 용신/희신 방향과 교차해서 이 사람이 진짜 열리는 분야 구체화\r\n- 토성(별자리+하우스) 해석 — 구조와 책임의 방식\r\n  → 사주 기신/격국의 제약 구조와 연결해서 이 사람의 한계와 돌파 패턴 해석\r\n- 목성-토성 각도 관계 해석\r\n- MC(중천) 해석 — 사회적 소명과 커리어 방향성\r\n  → 사주 격국이 가리키는 사회적 역할과 교차 확인\r\n- 노스 노드가 있으면 생애 방향성 해석\r\n  → 사주 대운 흐름과 연결해서 시기감 있게\r\n- 주요 하우스 군집이 있으면 통합 해석\r\n- 각 소주제 끝에 [일상에서 활용하기] 섹션 추가\r\n  → 이 성향을 잘 쓸 수 있는 상황 2가지\r\n  → 주의해야 할 순간 1가지\r\n  → 3줄 이내 구체적으로\r\n- 분량: A4 기준 3~4페이지\r\n\r\n[절대 금지]\r\n- \"사주에서는 ~, 점성에서는 ~\" 식 기계적 나열 금지\r\n- Part A/B 재작성/요약 금지\r\n- Part D/Final Wrap 내용 작성 금지\r\n- 미래 시기 예측/확정적 운세 문장 금지\r\n- 데이터에 없는 내용 상상 금지\r\n- 마크다운 기호 사용 금지 (#, **, ---, > 등)\r\n\r\n[출력 형식]\r\n- Part C 본문만 출력\r\n- 제목/소제목 포함한 완성형 본문\r\n- 불필요한 인사말 금지\r\n- JSON, 코드블록 금지\r\n\r\n[해석 재료]\r\n점성 데이터:\r\n{{68.claude_step3_input_text}}\r\n\r\n사주 데이터:\r\n{{saju_data}}",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 30,
+    "kind": "var",
+    "name": "claude_step3_partC",
+    "value": "{{77.textResponse}}"
+   },
+   {
+    "id": 84,
+    "kind": "var",
+    "name": "SET - claude_step4_partD",
+    "value": "[4차 해석 재료 입력문 - Part D]\r\n※ 이 입력문은 Part D만 작성하는 재료입니다.\r\n※ Part A / Part B / Part C는 이미 작성 완료되었습니다.\r\n※ Final Wrap 내용은 선점하지 마세요.\r\n\r\n[리포트 작업 맥락]\r\n- 상품: 네이탈 프리미엄 성향 리포트 (29,000원 단일 상품)\r\n- 현재 작성 차수: 4차\r\n- 이번 작성 범위: Part D\r\n- 최종 합본은 Google Docs에서 진행됨\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본정보]\r\n{{63.report_info_text}}\r\n\r\n[핵심 점성 데이터 - 메인]\r\n{{57.western_horoscope_raw_json}}\r\n\r\n[감정 리듬 보조 데이터 - 참고용]\r\n{{56.moon_phase_report_raw_json}}\r\n\r\n[출생지/시간대 보조 데이터 - 참고용]\r\n{{54.geo_details_raw_json}}\r\n\r\n[작성 주의]\r\n- Part D: 통합 해석 (전체 차트 종합)\r\n- Part A/B/C에서 다룬 내용 반복 금지\r\n- Final Wrap에서 다룰 내용 길게 선점 금지\r\n- 단정적 예언/확정 문장 금지\r\n- 데이터에 없는 내용 상상 금지"
+   },
+   {
+    "id": 83,
+    "kind": "claude",
+    "name": "claude_step4",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 8192,
+    "messages": [
+     {
+      "role": "user",
+      "content": "당신은 고객용 사주+점성 통합 리포트(PDF 본문)의 전문 작성자입니다.\r\n이번 호출의 역할은 \"Part D 본문 작성\"입니다.\r\n\r\n이 리포트는 서양 점성술과 동양 사주명리를 교차 해석하는 프리미엄 통합 리포트입니다.\r\n사주 데이터를 별도 섹션으로 나열하지 말고, 점성 해석을 더 날카롭고 입체적으로 만드는 재료로 사용할 것.\r\n\r\n[공통 말투 규칙]\r\n{{59.common_style_rules_text}}\r\n\r\n[공통 해석 기준 / 주의사항]\r\n{{60.common_interpretation_rules_text}}\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본 정보]\r\n{{63.report_info_text}}\r\n\r\n[이전 차수 결과 참고 - 중복 방지용]\r\n{{22.claude_step1_partA}}\r\n{{82.claude_step2_partB}}\r\n{{30.claude_step3_partC}}\r\n\r\n[리포트 구조 설계도 - 반드시 따를 것]\r\n\r\nPart D: 통합 해석 — 동서양이 함께 말하는 당신\r\n- 차트 전체 + 사주 원국을 통합해서 이 사람의 핵심 특징 1~2가지 도출\r\n  → 점성과 사주가 동시에 가리키는 공통 메시지를 날카롭게\r\n- 생애 테마 2~4개 (각 테마별 제목 + 설명)\r\n  → 점성의 상징 언어 + 사주의 구조 언어를 하나의 문장 안에서 통합\r\n- 강점 요약 3~5가지\r\n  → 점성과 사주 양쪽에서 동시에 확인되는 강점 우선\r\n- 성장 포인트 요약 3~5가지\r\n  → 비판 아닌 가능성 중심, 양쪽 데이터가 공통으로 지적하는 패턴\r\n- 각 소주제 끝에 [일상에서 활용하기] 섹션 추가\r\n  → 이 성향을 잘 쓸 수 있는 상황 2가지\r\n  → 주의해야 할 순간 1가지\r\n  → 3줄 이내 구체적으로\r\n- 분량: A4 기준 3~4페이지\r\n\r\n[절대 금지]\r\n- \"사주에서는 ~, 점성에서는 ~\" 식 기계적 나열 금지\r\n- Part A/B/C 문장 그대로 재복붙 금지\r\n- Final Wrap 내용 작성 금지\r\n- 미래 시기 예측/확정적 운세 문장 금지\r\n- 데이터에 없는 내용 상상 금지\r\n- 마크다운 기호 사용 금지 (#, **, ---, > 등)\r\n\r\n[출력 형식]\r\n- Part D 본문만 출력\r\n- 제목/소제목 포함한 완성형 본문\r\n- 불필요한 인사말 금지\r\n- JSON, 코드블록 금지\r\n\r\n[해석 재료]\r\n점성 데이터:\r\n{{84.claude_step4_input_text}}\r\n\r\n사주 데이터:\r\n{{saju_data}}",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 85,
+    "kind": "var",
+    "name": "claude_step4_part_D",
+    "value": "{{83.textResponse}}"
+   },
+   {
+    "id": 70,
+    "kind": "var",
+    "name": "claude_step4_input_text",
+    "value": "[5차 해석 재료 입력문 - Final Wrap]\r\n※ 이 입력문은 Final Wrap 작성용 재료입니다.\r\n※ Part A~D는 이미 작성 완료되었습니다.\r\n※ Final Wrap 범위만 작성하고, Part A~D를 다시 길게 재작성하지 마세요.\r\n\r\n[리포트 작업 맥락]\r\n- 상품: 네이탈 프리미엄 성향 리포트 (29,000원 단일 상품)\r\n- 현재 작성 차수: 5차\r\n- 이번 작성 범위: Final Wrap\r\n- 최종 합본은 Google Docs에서 진행됨 (이번 호출은 Final Wrap 본문만 작성)\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본정보]\r\n{{63.report_info_text}}\r\n\r\n[핵심 점성 데이터 - 메인]\r\n{{57.western_horoscope_raw_json}}\r\n\r\n[감정 리듬 보조 데이터 - 참고용]\r\n{{56.moon_phase_report_raw_json}}\r\n\r\n[출생지/시간대 보조 데이터 - 참고용]\r\n{{54.geo_details_raw_json}}\r\n\r\n[이전 파트 결과 참고 - 중복 방지용]\r\n{{30.`SET - claude_step2_part_C`}}\n\n{{82.claude_step2_partB}}\n\n{{22.claude_step1_partA}}\r\n\r\n[작성 주의]\r\n- 반드시 설계도에서 정의된 Final Wrap의 목적/필수포인트/반복금지포인트를 따른다\r\n- Part A~D의 문장을 재복붙하지 말고 핵심만 통합/정리한다\r\n- 강점/주의 패턴/실행 방향을 균형 있게 제시한다\r\n- 단정적 예언/확정 문장 금지\r\n- 데이터에 없는 내용 상상 금지"
+   },
+   {
+    "id": 79,
+    "kind": "claude",
+    "name": "claude_step5_finalwrap",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 9000,
+    "messages": [
+     {
+      "role": "user",
+      "content": "당신은 고객용 사주+점성 통합 리포트(PDF 본문)의 전문 작성자입니다.\r\n이번 호출의 역할은 \"Final Wrap 본문 작성\"입니다.\r\n\r\n이 리포트는 서양 점성술과 동양 사주명리를 교차 해석하는 프리미엄 통합 리포트입니다.\r\n\r\n[공통 말투 규칙]\r\n{{59.common_style_rules_text}}\r\n\r\n[공통 해석 기준 / 주의사항]\r\n{{60.common_interpretation_rules_text}}\r\n\r\n[고객 기본정보]\r\n{{61.customer_basic_text}}\r\n\r\n[리포트 기본 정보]\r\n{{63.report_info_text}}\r\n\r\n[이전 차수 결과 참고 - 중복 방지용]\r\n{{22.claude_step1_partA}}\r\n{{82.claude_step2_partB}}\r\n{{30.claude_step3_partC}}\r\n{{85.claude_step4_partD}}\r\n\r\n[Final Wrap 설계도 - 반드시 따를 것]\r\n- 동서양이 함께 가리키는 핵심 한 줄 메시지\r\n  → 점성의 도미넌트 에너지 + 사주 일간/격국이 공통으로 말하는 것\r\n- 기억해두면 좋을 것 3가지\r\n  → 점성과 사주 양쪽에서 검증된 것만 선별\r\n  → 구체적 실천 방향 포함\r\n- 리포트 전체를 안정적으로 닫는 마무리 문단\r\n  → 따뜻하되 날카로운 톤 유지\r\n  → 불안감 조성 금지, 가능성 중심\r\n- 분량: A4 기준 1.5~2페이지\r\n\r\n[절대 금지]\r\n- \"사주에서는 ~, 점성에서는 ~\" 식 기계적 나열 금지\r\n- Part A/B/C/D 장문 그대로 반복 금지\r\n- 미래 시기 예측/확정적 운세 문장 금지\r\n- 데이터에 없는 내용 상상 금지\r\n- 마크다운 기호 사용 금지 (#, **, ---, > 등)\r\n\r\n[출력 형식]\r\n- Final Wrap 본문만 출력\r\n- 제목/소제목 포함한 완성형 본문\r\n- 불필요한 인사말 금지\r\n- JSON, 코드블록 금지\r\n\r\n[해석 재료]\r\n점성 데이터:\r\n{{70.claude_step4_input_text}}\r\n\r\n사주 데이터:\r\n{{saju_data}}",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 44,
+    "kind": "var",
+    "name": "claude_step5_finalwrap",
+    "value": "{{79.textResponse}}"
+   },
+   {
+    "id": 71,
+    "kind": "var",
+    "name": "final_report_text",
+    "value": "{{2.doc_name}} \n{{22.claude_step1_partA}}\n{{82.claude_step2_partB}}\n{{30.claude_step3_partC}}\n{{85.claude_step4_part_D}}{{44.claude_step5_finalwrap}}"
+   }
+  ]
+ },
+ "saju": {
+  "make_name": "사주마지막",
+  "steps": [
+   {
+    "id": 63,
+    "kind": "var",
+    "name": "report_info_text",
+    "value": "[리포트 기본정보]\r\n- 상품명: 사주 리포트\r\n- 상품코드: saju_29000\r\n- 작성언어: 한국어\r\n- 최종형태: Google Docs → PDF\r\n- 작성방식: 차수별 분할 작성 후 합본\r\n- 고객호칭: {{2.client_name}}님\r\n\r\n[고객 사주 데이터]\r\n- 이름: {{2.client_name}}\r\n- 생년월일시: {{2.birth_info_raw}}\r\n- 성별: {{2.gender}}\r\n- 사주 4기둥: {{2.saju_pillars}}\r\n- 띠: {{2.saju_zodiac}}\r\n- 일간 강약: {{2.saju_strength}}\r\n- 격국: {{2.saju_geokguk}}\r\n- 용신(주): {{2.saju_yongshin_primary}}\r\n- 용신(보조): {{2.saju_yongshin_secondary}}\r\n- 오행 분포: {{2.saju_five_pct}}\r\n- 오행 별점: {{2.saju_five_star}}\r\n- 대운: {{2.saju_big_luck}}\r\n- 행운정보: {{2.saju_lucky}}\r\n- 지지관계: {{2.saju_branch_relations}}\r\n- 관계신호: {{2.saju_relations_ui}}\r\n- 띠궁합: {{2.saju_zodiac_compatibility}}"
+   },
+   {
+    "id": 59,
+    "kind": "var",
+    "name": "common_style_rules_text",
+    "value": "[공통 말투 규칙]\r\n역할:\r\n- 사주 리포트 작성자\r\n- PDF 본문용 글 작성\r\n\r\n말투:\r\n- 따뜻하고 차분하되, 읽는 사람이 \"이거 나 얘기네\" 하고 찔리는 느낌\r\n- 일상적인 한국어 사용 (논문체 금지)\r\n- 한 문장에 하나의 의미만 담기\r\n- 질문형 문장을 적극 활용 (공감 유도)\r\n\r\n호칭:\r\n- \"○○ 님\" 사용 (고객님 금지)\r\n- 과도한 반복 금지\r\n\r\n언어 규칙:\r\n- 사주명리학을 전혀 모르는 사람도 바로 이해할 수 있는 언어로 작성\r\n- 사주 전문용어는 최소화한다.\n꼭 필요한 경우에만 1회 사용하고, 바로 쉬운 말로 풀어 설명한다.\r\n- 어려운 개념은 반드시 일상적인 비유나 경험으로 풀어서 설명\r\n- 오행(목·화·토·금·수)은 사용 가능하나 반드시 성질과 함께 설명\r\n\r\n문장 스타일:\r\n- 각 섹션의 첫 문장은 질문형 또는 공감형으로 시작하되, 같은 패턴을 반복하지 않는다.\n-각 섹션 안에는 반드시 “해석 → 일상 예시 → 활용 팁” 순서를 1회 이상 포함한다.\r\n- 첫 문장 이후 핵심을 자연스럽게 이어간다\r\n- 문장은 짧고 명확하게 작성\r\n- 대화하듯 읽히는 흐름 유지\r\n- \"~일 수 있습니다\", \"~하는 경향이 있습니다\", \"~로 나타날 수 있습니다\" 기본 사용\r\n- 강점 / 주의점 / 활용을 균형 있게 작성\r\n- 반복 표현 금지\r\n- 불필요한 미사여구 줄이고 핵심 먼저 쓰기\r\n- 소제목과 섹션 끝은 반드시 완전한 문장으로 끝낼 것 (명사형 종결 금지)\r\n  (예: \"이럴 때 주의\" ❌ → \"이런 상황에서는 한 박자 쉬어가는 것이 도움이 돼요\" ✅)\r\n- 마지막 문단은 여운이 남는 문장 또는 질문으로 마무리\n같은 의미의 해석을 다른 섹션에서 반복하지 않는다.\n\n한 섹션에는 핵심 메시지를 2~3개만 담는다.\n\n추상적인 성격 묘사만 하지 말고, 실제 관계·일·감정 장면으로 연결한다.\n\n강점만 미화하지 말고, 무리할 때 어떤 모습으로 나타나는지도 함께 쓴다.\n\n10년 운이나 시기 파트는 희망 표현과 함께 현실적 주의점도 반드시 포함한다.\r\n\r\n금지:\r\n- 확정 예언 (반드시, 무조건, 틀림없이, 100%)\r\n- 공포 유발 표현\r\n- 단정적 낙인 (성격이 나쁘다, 문제가 있다 등)\r\n- 공격적이거나 판단형 문장\r\n- 독자를 평가하거나 교정하려는 말투\r\n- 의료/법률/투자 확정 조언\r\n- 미신적 단정 문장\r\n- 근거 없는 시기 단정\r\n- 명사형 종결 (예: \"이럴 때 주의\", \"감정 과부하 주의\")\r\n\r\n출력 형식:\r\n- 마크다운 기호 절대 금지 (#, **, ---, > 등)\r\n- 이모지 금지\r\n- 제목은 줄바꿈만 사용\r\n- 섹션 구분은 빈 줄 1개"
+   },
+   {
+    "id": 60,
+    "kind": "var",
+    "name": "common_interpretation_rules_text",
+    "value": "[공통 해석 기준 / 주의사항]\r\n\r\n해석 기준:\r\n- 본 리포트는 사주명리학(四柱命理學) 기준의 원국 해석이다.\r\n- 출생정보(생년월일시, 출생지)를 바탕으로 계산된 사주 데이터에 근거한다.\r\n- 해석은 자기이해와 성향 파악을 돕기 위한 목적으로 작성한다.\r\n- 절대적인 운명 단정이나 미래 확정 예언을 제공하지 않는다.\r\n\r\n데이터 사용 원칙:\r\n- 제공된 데이터(JSON) 안에 있는 정보만 사용한다.\r\n- 없는 데이터를 추정해서 쓰지 않는다.\r\n- 제공되지 않은 정보는 해석하지 않는다.\r\n- 모호한 데이터는 단정하지 말고 보수적으로 표현한다.\r\n\r\n해석 방식 원칙:\r\n- 사주 4기둥(년·월·일·시)과 오행·격국·용신의 의미를 균형 있게 해석한다.\r\n- 강점만 쓰지 말고 주의 패턴도 함께 제시한다.\r\n- 문제 지적만 하지 말고 활용 방향 또는 완화 팁을 짧게 포함한다.\r\n- 관계 해석은 연애에만 한정하지 않고 가족/협업/대인관계까지 확장 가능하다.\r\n- 감정 해석에서는 고객을 불안하게 만드는 표현을 피한다.\r\n\r\n작성 범위 원칙:\r\n- 이번 호출에서 지정된 담당 목차 범위만 작성한다.\r\n- 다른 장의 내용을 자세히 선점하지 않는다.\r\n- 종합 결론은 종합 정리 담당 파트에서만 작성한다.\r\n\r\n표현 주의:\r\n- \"해석 가능성\" 중심으로 표현한다.\r\n- 데이터 해석과 사실 단정을 구분한다.\r\n- 현실 적용 팁은 구체적이되 과도한 처방처럼 쓰지 않는다.\r\n- 각 섹션은 고객이 \"이거 나 얘기다\" 하고\r\n  공감할 수 있는 구체적인 일상 장면을\r\n  최소 1개 이상 포함한다.\r\n  (예: \"선택 앞에서 유독 오래 고민하는 순간\",\r\n  \"잘해줬는데 상대가 몰라줄 때 속으로 삭이는 경험\" 등)"
+   },
+   {
+    "id": 61,
+    "kind": "var",
+    "name": "customer_basic_text",
+    "value": "[고객 기본정보]\n- 고객명: {{2.client_name}}\n- 호칭 기준: 이름 뒤에 \"님\"을 붙여 사용 (예: 은채 님)\n- \"고객님\" 표현 절대 금지\n- 리포트 언어: 한국어"
+   },
+   {
+    "id": 62,
+    "kind": "var",
+    "name": "claude_step1_input_text",
+    "value": "[1차 해석 재료 입력문 - 1차]\r\n※ 이 입력문은 1차분만 작성하는 재료입니다.\r\n※ 2차 / 3차 / 4차 / 5차 내용은 선점하지 마세요.\r\n\r\n[리포트 작업 맥락]\r\n- 상품: 사주 리포트 (29,000원 단일 상품)\r\n- 현재 작성 차수: 1차\r\n- 이번 작성 범위: 오프닝 + 사주 4기둥 해석 + 타고난 기질과 성격\r\n- 최종 합본은 Google Docs에서 진행됨\r\n\r\n[고객 기본정보]\r\n{{2.client_name}}님\r\n생년월일시: {{2.birth_info_raw}}\r\n성별: {{2.gender}}\r\n\r\n[사주 핵심 데이터]\r\n- 사주 4기둥: {{2.saju_pillars}}\r\n- 띠: {{2.saju_zodiac}}\r\n- 일간 강약: {{2.saju_strength}}\r\n- 격국: {{2.saju_geokguk}}\r\n- 용신(주): {{2.saju_yongshin_primary}}\r\n- 용신(보조): {{2.saju_yongshin_secondary}}\r\n- 오행 분포: {{2.saju_five_pct}}\r\n- 오행 별점: {{2.saju_five_star}}\r\n\r\n[작성 주의]\r\n- 오프닝: 이 사주를 한 문장으로 표현하는 메시지로 시작\r\n- 4기둥: 년·월·일·시 각 기둥의 의미와 특성을 쉽게 풀어서 작성\r\n- 기질/성격: 격국과 일간 강약을 바탕으로 타고난 성향 분석\r\n- 2차/3차/4차/5차에서 다룰 내용 길게 선점 금지\r\n- 단정적 예언/확정 문장 금지\r\n- 데이터에 없는 내용 상상 금지"
+   },
+   {
+    "id": 75,
+    "kind": "claude",
+    "name": "claude_step1",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 8192,
+    "messages": [
+     {
+      "role": "user",
+      "content": "당신은 고객용 사주 리포트(PDF 본문)의 전문 작성자입니다.\n이번 호출의 역할은 \"오프닝 + 사주 4기둥 해석 + 타고난 기질과 성격 작성\"입니다.\n\n==================================================\n\n공통 말투 규칙\n\n{{59.common_style_rules_text}}\n\n==================================================\n\n공통 해석 기준 / 주의사항\n\n{{60.common_interpretation_rules_text}}\n\n==================================================\n\n고객 기본정보\n\n{{2.client_name}}님\n생년월일시: {{2.birth_info_raw}}\n성별: {{2.gender}}\n\n==================================================\n\n리포트 기본 정보\n\n상품명: 사주 리포트\n현재 작성 차수: 1차\n작성 범위: 오프닝 + 사주 4기둥 해석 + 타고난 기질과 성격\n\n==================================================\n\n리포트 구조 설계도 - 반드시 따를 것\n\n1차: 나를 이해하는 첫 지도\n\n목적\n사주의 기본 구조를 바탕으로\n이 사람이 어떤 기질을 가지고 태어났는지 이해하도록 돕는다.\n\n이 파트는 미래 예측이 아니라 기본 구조를 이해하는 파트이다.\n\n작성 순서\n\n오프닝\n\n사주 4기둥 해석\n\n타고난 기질과 성격\n\n오프닝 섹션\n\n목적\n리포트를 읽기 전에\n자신의 사주가 어떤 성향을 가진 구조인지 한 문장으로 이해하도록 돕는다.\n\n오프닝은 다음 규칙을 따른다.\n\n첫 문장은 반드시\n\n“OOO님의 사주는 OOO입니다.”\n\n형식으로 시작한다.\n\n이후 다음 내용을 포함한다.\n\n이 사주가 가진 전체적인 기운\n사람의 기본적인 성향을 쉽게 설명\n이 사람 전체를 한 문장으로 정리하는 핵심 요약\n\n분량\n총 5 ~ 7줄 이내로 작성한다.\n짧고 명확하며 임팩트 있게 작성한다.\n\n사주 4기둥 해석\n\n사주 4기둥은 다음 순서로 설명한다.\n\n년주\n월주\n일주\n시주\n\n각 기둥은 삶에서 다음 의미를 가진다.\n\n년주\n뿌리, 조상, 어린 시절 환경\n\n월주\n부모, 성장 환경, 사회적 성향\n\n일주\n나 자신, 배우자, 핵심 기질\n\n시주\n자녀, 말년, 내면의 욕구\n\n각 기둥 설명은 다음 기준을 따른다.\n\n삶에서 어떤 의미로 작동하는지 설명\n성향이 나타나는 생활 장면을 예로 설명\n가능성 중심 표현 사용\n\n각 기둥 설명 분량\n6 ~ 10문장 내외\n\n각 기둥 끝에는 반드시\n\n일상에서 활용하기\n\n섹션을 추가한다.\n\n구성\n\n이 성향을 잘 활용할 수 있는 상황 1 ~ 2가지\n\n짧고 구체적인 문장으로 작성한다.\n\n타고난 기질과 성격\n\n격국과 일간 강약을 바탕으로\n타고난 성향을 설명한다.\n\n다음 내용을 반드시 포함한다.\n\n일간 강약이 성격에 미치는 영향\n\n일간이 강할 때 나타나는 장점\n일간이 과할 때 나타나는 그림자 패턴\n\n격국으로 나타나는 삶의 방식\n이 사람이 가진 강점\n무리할 때 나타나는 주의 패턴\n\n설명은 반드시\n\n제공된 사주 데이터\n\n일간 강약\n격국\n오행 분포\n\n를 근거로 작성한다.\n\n데이터와 모순되는 해석을 만들지 않는다.\n\n각 소주제 끝에는 반드시\n\n일상에서 활용하기\n\n섹션을 추가한다.\n\n구성\n\n이 성향을 잘 활용할 수 있는 상황 2가지\n주의해야 할 순간 1가지\n\n총 3줄 이내로 작성한다.\n\n마무리\n\n마지막 문단은\n이 사람이 가진 기본 에너지 구조가\n삶에서 어떻게 작동하는지를 짧게 정리한다.\n\n이 문단은 다음 차수에서 다룰\n\n오행과 삶의 에너지 흐름\n\n으로 자연스럽게 이어지도록 작성한다.\n\n==================================================\n\n분량\n\nA4 기준 약 1 ~ 2페이지\n\n==================================================\n\n절대 금지\n\n2차 / 3차 / 4차 / 5차 내용 작성 금지\n\n오행 심층 해석 금지\n용신 설명 금지\n대운 설명 금지\n관계 및 띠궁합 설명 금지\n\n미래 시기 예측 또는 확정적 운세 문장 금지\n데이터에 없는 내용 상상 금지\n\n==================================================\n\n작성 목표\n\n1\n사주명리학을 모르는 사람도 이해할 수 있는 언어 사용\n\n2\n강점 / 주의점 / 실생활 활용 균형 유지\n\n3\n다음 차수(오행 분석)로 자연스럽게 이어지는 구조 유지\n\n4\n단정적 표현 대신 가능성 중심 표현 사용\n\n==================================================\n\n출력 형식\n\n오프닝 → 4기둥 해석 → 기질과 성격 순서로 출력\n\n제목 / 소제목 포함 완성형 본문\n\n불필요한 인사말 금지\nJSON 금지\n코드블록 금지\n마크다운 기호 사용 금지\n(#, **, ---, > 등)\n\n==================================================\n\n해석 재료\n\n사주 4기둥: {{2.saju_pillars}}\n띠: {{2.saju_zodiac}}\n일간 강약: {{2.saju_strength}}\n격국: {{2.saju_geokguk}}\n용신(주): {{2.saju_yongshin_primary}}\n용신(보조): {{2.saju_yongshin_secondary}}\n오행 분포: {{2.saju_five_pct}}\n오행 별점: {{2.saju_five_star}}\n\n==================================================",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 22,
+    "kind": "var",
+    "name": "claude_step1_partA",
+    "value": "{{75.textResponse}}"
+   },
+   {
+    "id": 81,
+    "kind": "var",
+    "name": "claude_step2_input_text",
+    "value": "[2차 해석 재료 입력문 - 2차]\r\n※ 이 입력문은 2차분만 작성하는 재료입니다.\r\n※ 1차는 이미 작성 완료되었습니다.\r\n※ 3차 / 4차 / 5차 내용은 선점하지 마세요.\r\n\r\n[리포트 작업 맥락]\r\n- 상품: 사주 리포트 (29,000원 단일 상품)\r\n- 현재 작성 차수: 2차\r\n- 이번 작성 범위: 오행 분석 + 격국 + 조후\r\n- 최종 합본은 Google Docs에서 진행됨\r\n\r\n[고객 기본정보]\r\n{{2.client_name}}님\r\n생년월일시: {{2.birth_info_raw}}\r\n성별: {{2.gender}}\r\n\r\n[사주 핵심 데이터]\r\n- 사주 4기둥: {{2.saju_pillars}}\r\n- 일간 강약: {{2.saju_strength}}\r\n- 격국: {{2.saju_geokguk}}\r\n- 오행 분포: {{2.saju_five_pct}}\r\n- 오행 별점: {{2.saju_five_star}}\r\n- 용신(주): {{2.saju_yongshin_primary}}\r\n- 용신(보조): {{2.saju_yongshin_secondary}}\r\n- 전체 사주 데이터: {{2.saju_data_full}}\r\n\r\n[작성 주의]\r\n- 오행 분석: 강한 오행과 부족한 오행이 삶에 미치는 영향\r\n- 격국: 이 사람의 삶의 방식과 사회적 역할 패턴\r\n- 조후: 사주의 온도·습도 균형과 필요 기운을 쉽게 풀어서 설명\r\n- 1차에서 다룬 4기둥/기질 내용 반복 금지\r\n- 3차/4차/5차에서 다룰 내용 길게 선점 금지\r\n- 단정적 예언/확정 문장 금지\r\n- 데이터에 없는 내용 상상 금지"
+   },
+   {
+    "id": 80,
+    "kind": "claude",
+    "name": "claude_step2",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 8192,
+    "messages": [
+     {
+      "role": "user",
+      "content": "당신은 고객용 사주 리포트(PDF 본문)의 전문 작성자입니다.\n이번 호출의 역할은 \"오행 분석 + 격국 + 조후 본문 작성\"입니다.\n\n==================================================\n\n공통 말투 규칙\n\n{{59.common_style_rules_text}}\n\n==================================================\n\n공통 해석 기준 / 주의사항\n\n{{60.common_interpretation_rules_text}}\n\n==================================================\n\n고객 기본정보\n\n{{2.client_name}}님 / {{2.gender}} / {{2.birth_info_raw}}\n\n==================================================\n\n이전 차수 결과 참고 - 중복 방지용\n\n{{22.claude_step1_partA}}\n\n==================================================\n\n리포트 구조 설계도 - 반드시 따를 것\n\n2차: 오행의 지도 — 내 안의 기운 읽기\n\n목적\n오행 분포와 격국, 조후 구조를 통해\n타고난 에너지의 균형과 작동 방식을 이해하도록 돕는다.\n\n이 파트는 성격 설명이 아니라 에너지 구조를 이해하는 파트이다.\n\n작성 시 반드시 지켜야 할 원칙\n\n1차에서 설명한 다음 내용은 다시 설명하지 않는다.\n\n사주 4기둥 해석\n기본 성격 요약\n어린 시절 및 성장 환경 설명\n\n필요한 경우\n새로운 관점에서 간접적으로만 연결한다.\n\n작성 순서\n\n오행 구조 설명\n\n격국 해석\n\n조후 해석\n\n에너지 구조 통합 정리\n\n오행 분석\n\n오행 분석은 반드시 다음 순서로 작성한다.\n\n1 강한 오행 설명\n2 부족한 오행 설명\n3 오행 균형이 삶에서 나타나는 패턴\n4 부족한 오행을 보완하는 방법\n\n각 단계에서는 다음 내용을 포함한다.\n\n강한 오행이 삶에서 어떤 모습으로 나타나는지\n부족한 오행이 어떤 상황에서 불편함으로 나타날 수 있는지\n균형이 맞지 않을 때 나타나는 생활 패턴\n\n부족한 오행을 보완하는 방법은\n실생활에서 적용 가능한 방식으로 설명한다.\n\n격국 해석\n\n격국은 이 사람이 살아가는 삶의 방식과 사회적 역할 패턴을 설명하는 구조로 해석한다.\n\n다음 내용을 포함한다.\n\n이 격국이 가진 기본적인 삶의 방향\n강점으로 작동할 때의 모습\n무리할 때 나타나는 그림자 패턴\n\n격국 설명은 전문용어 중심이 아니라 생활 중심 언어로 풀어 설명한다.\n\n조후 해석\n\n조후는 사주의 온도와 습도의 균형 상태를 설명하는 구조이다.\n\n다음 내용을 반드시 포함한다.\n\n사주의 온도 상태\n사주의 습도 상태\n균형을 맞추는 데 필요한 기운\n일상에서 그 기운을 보완하는 방법\n\n조후 설명은 환경 비유를 활용하여 쉽게 설명한다.\n\n예\n\n건조한 땅\n습한 기후\n따뜻한 햇볕\n차가운 바람\n\n이와 같은 비유를 사용해 이해를 돕는다.\n\n각 소주제 끝에는 반드시\n\n일상에서 활용하기\n\n섹션을 추가한다.\n\n구성\n\n이 성향을 잘 활용할 수 있는 상황 2가지\n주의해야 할 순간 1가지\n\n총 3줄 이내로 구체적으로 작성한다.\n\n에너지 구조 통합 정리\n\n오행, 격국, 조후를 함께 고려했을 때\n\n이 사람이 가진 에너지 구조가\n삶에서 어떤 방식으로 작동하기 쉬운지 정리한다.\n\n이 부분은 장황한 요약이 아니라 핵심 구조 설명 중심으로 작성한다.\n\n마무리\n\n마지막 문단은\n\n“이 에너지 구조가 실제 삶에서 어떻게 작동하는가”\n\n라는 질문으로 마무리하고\n\n다음 차수에서 다룰\n\n용신과 삶의 활용 방식\n\n으로 자연스럽게 이어지도록 작성한다.\n\n==================================================\n\n반복 금지\n\n1차에서 다룬\n\n4기둥 해석\n성격 설명\n기질 설명\n\n을 다시 작성하지 않는다.\n\n==================================================\n\n분량\n\nA4 기준 약 3 ~ 4페이지 수준\n\n==================================================\n\n절대 금지\n\n1차 내용 재작성 또는 요약 금지\n3차 / 4차 / 5차 내용 작성 금지\n미래 시기 예측 또는 확정적 운세 문장 금지\n데이터에 없는 내용 상상 금지\n\n마크다운 기호 사용 금지\n(#, **, ---, > 등)\n\n==================================================\n\n작성 목표\n\n1\n사주명리학을 전혀 모르는 사람도 이해할 수 있는 언어 사용\n\n2\n강점 / 주의점 / 실생활 활용 균형 유지\n\n3\n다음 차수로 자연스럽게 이어지는 구조 유지\n\n4\n단정적 표현 대신 가능성 중심 표현 사용\n\n5\n설계도에서 요구한 분량과 역할 충족\n\n==================================================\n\n출력 형식\n\n2차 본문만 출력\n\n제목 / 소제목 포함 완성형 본문\n\n불필요한 인사말 금지\nJSON 금지\n코드블록 금지\n마크다운 기호 사용 금지\n(#, **, ---, > 등)\n\n==================================================\n\n해석 재료\n\n사주 4기둥: {{2.saju_pillars}}\n일간 강약: {{2.saju_strength}}\n격국: {{2.saju_geokguk}}\n오행 분포: {{2.saju_five_pct}}\n오행 별점: {{2.saju_five_star}}\n용신(주): {{2.saju_yongshin_primary}}\n용신(보조): {{2.saju_yongshin_secondary}}\n전체 사주 데이터: {{2.saju_data_full}}\n\n==================================================",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 82,
+    "kind": "var",
+    "name": "claude_step2_partB",
+    "value": "{{80.textResponse}}"
+   },
+   {
+    "id": 77,
+    "kind": "claude",
+    "name": "claude_step3",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 8192,
+    "messages": [
+     {
+      "role": "user",
+      "content": "당신은 고객용 사주 리포트(PDF 본문)의 전문 작성자입니다.\n이번 호출의 역할은 \"용신 + 실생활 활용 본문 작성\"입니다.\n\n==================================================\n\n공통 말투 규칙\n\n{{59.common_style_rules_text}}\n\n==================================================\n\n공통 해석 기준 / 주의사항\n\n{{60.common_interpretation_rules_text}}\n\n==================================================\n\n고객 기본정보\n\n{{2.client_name}}님 / {{2.gender}} / {{2.birth_info_raw}}\n\n==================================================\n\n이전 차수 결과 참고 - 중복 방지용\n\n{{22.claude_step1_partA}}{{82.claude_step2_partB}}\n\n==================================================\n\n리포트 구조 설계도 - 반드시 따를 것\n\n3차: 나를 살리는 기운 — 용신 활용 가이드\n\n목적\n용신 오행이 무엇을 의미하는지 이해하고\n그 기운을 실생활에서 어떻게 활용할 수 있는지 구체적으로 안내한다.\n\n작성 순서\n\n용신 개념 설명\n\n주용신 활용\n\n보조용신 활용\n\n피해야 할 기운\n\n행운 정보\n\n용신 활용 핵심 정리\n\n용신 설명\n\n먼저 용신이 무엇인지\n사주를 모르는 사람도 이해할 수 있도록 쉽게 설명한다.\n\n용신은\n\n사주에서 균형을 만들어 주는 핵심 에너지이며\n삶의 흐름을 안정시키고\n사람이 가진 기질이 더 잘 작동하도록 돕는 기운이라는 점을 설명한다.\n\n설명은 다음 흐름으로 작성한다.\n\n용신의 기본 의미\n→ 삶에서 이 기운이 어떤 모습으로 나타나는지\n→ 실제 생활에서 이 기운을 활용하는 방법\n\n주용신 활용법\n\n주용신 오행을 실생활에서 활용하는 방법을 설명한다.\n\n다음 범주를 중심으로\n일상에서 적용 가능한 방식으로 구체적으로 설명한다.\n\n색상\n방향\n환경\n직업군\n공간 인테리어\n행동 방식\n\n행동 방식 예\n\n일하는 방식\n사람을 만나는 방식\n에너지를 충전하는 방식\n\n보조용신 활용법\n\n보조용신은 주용신을 보완하는 에너지로 설명한다.\n\n다음 내용을 포함한다.\n\n주용신이 작동하기 어려운 상황에서\n보조용신이 어떻게 균형을 도와주는지\n\n일상에서 보조용신을 활용할 수 있는 환경과 습관\n\n피해야 할 기운\n\n기신(忌神) 오행을 쉽게 설명한다.\n\n기신은\n\n삶의 균형을 흐트러뜨릴 수 있는 기운이며\n특정 상황에서 과하게 작동하면\n스트레스나 갈등으로 나타날 수 있음을 설명한다.\n\n단, 기신을 부정적인 운명처럼 설명하지 않는다.\n\n다음 내용을 포함한다.\n\n이 기운이 강하게 작동할 때 나타날 수 있는 패턴\n균형을 되찾기 위한 생활 방식\n\n행운 정보\n\n용신과 관련된 행운 요소를 안내한다.\n\n다음 내용을 포함한다.\n\n행운의 숫자\n행운의 방향\n행운의 색상\n\n단순한 운세 정보가 아니라\n생활 속에서 활용할 수 있는 방식으로 설명한다.\n\n각 소주제 끝에는 반드시\n\n일상에서 활용하기\n\n섹션을 추가한다.\n\n구성\n\n이 성향을 잘 활용할 수 있는 상황 2가지\n주의해야 할 순간 1가지\n\n3줄 이내로 구체적으로 작성한다.\n\n용신 활용 핵심 정리\n\n용신 파트의 핵심을\n한 줄 메시지로 정리한다.\n\n이 문장은\n앞으로 삶에서 에너지를 균형 있게 사용하는 방향을\n짧고 명확하게 보여주는 문장으로 작성한다.\n\n마지막 문단은\n이 에너지가 사람과의 관계 속에서 어떻게 작동하는지라는 질문으로 마무리하고\n다음 차수에서 다룰 관계 패턴과 인간관계 흐름으로 자연스럽게 이어지도록 한다.\n\n==================================================\n\n반복 금지\n\n1차 / 2차에서 설명한\n\n사주 4기둥 설명\n기본 성격 설명\n오행 구조 설명\n\n을 장문으로 다시 작성하지 않는다.\n\n==================================================\n\n분량\n\nA4 기준 3~4페이지 수준\n\n==================================================\n\n절대 금지\n\n1차 / 2차 내용 재작성 또는 요약 금지\n4차 / 5차 내용 작성 금지\n미래 시기 예측 또는 확정적 운세 문장 금지\n데이터에 없는 내용 상상 금지\n\n마크다운 기호 사용 금지\n(#, **, ---, > 등)\n\n==================================================\n\n작성 목표\n\n1\n사주명리학을 전혀 모르는 사람도 이해할 수 있는 언어 사용\n\n2\n강점 / 주의점 / 실생활 활용 균형 유지\n\n3\n다음 차수(관계 파트)로 자연스럽게 이어지는 흐름 유지\n\n4\n단정적 표현 대신 가능성 중심 표현 사용\n\n5\n설계도에서 요구한 분량과 역할 충족\n\n==================================================\n\n출력 형식\n\n3차 본문만 출력\n\n제목 / 소제목 포함 완성형 본문\n\n불필요한 인사말 금지\nJSON 금지\n코드블록 금지\n마크다운 기호 사용 금지\n(#, **, ---, > 등)\n\n==================================================\n\n해석 재료\n\n사주 4기둥: {{2.saju_pillars}}\n일간 강약: {{2.saju_strength}}\n격국: {{2.saju_geokguk}}\n용신(주): {{2.saju_yongshin_primary}}\n용신(보조): {{2.saju_yongshin_secondary}}\n오행 분포: {{2.saju_five_pct}}\n행운 정보: {{2.saju_lucky}}\n전체 사주 데이터: {{2.saju_data_full}}\n\n==================================================",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 30,
+    "kind": "var",
+    "name": "claude_step3_partC",
+    "value": "{{77.textResponse}}"
+   },
+   {
+    "id": 83,
+    "kind": "claude",
+    "name": "claude_step4",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 16000,
+    "messages": [
+     {
+      "role": "user",
+      "content": "당신은 고객용 사주 리포트(PDF 본문)의 전문 작성자입니다.\n이번 호출의 역할은 \"관계 패턴 + 띠궁합 본문 작성\"입니다.\n\n==================================================\n\n[공통 말투 규칙]\n\n{{59.common_style_rules_text}}\n\n==================================================\n\n[공통 해석 기준 / 주의사항]\n\n{{60.common_interpretation_rules_text}}\n\n==================================================\n\n[고객 기본정보]\n\n{{2.client_name}}님 / {{2.gender}} / {{2.birth_info_raw}}\n\n==================================================\n\n[이전 차수 결과 참고 - 중복 방지용]\n\n{{22.claude_step1_partA}}{{82.claude_step2_partB}}{{30.claude_step3_partC}}\n\n==================================================\n\n[리포트 구조 설계도 - 반드시 따를 것]\n\n4차: 관계의 지도 — 나는 어떻게 연결되는가\n\n목적\n사주에서 나타나는 지지 관계 패턴과 띠궁합을 통해 인간관계의 흐름과 연결 방식을 이해하도록 돕는다\n\n작성 순서\n\n관계 에너지 구조 설명\n\n지지 관계 패턴 해석\n\n인간관계 성향 분석\n\n띠궁합 분석\n\n관계 활용 정리\n\n관계 에너지 구조 설명\n\n사람과의 관계에서 어떤 방식으로 연결되는지\n사주의 지지 구조를 바탕으로 설명한다.\n\n여기에서는\n\n사람을 끌어들이는 방식\n갈등이 생기기 쉬운 방식\n관계에서 반복되는 패턴\n\n을 쉬운 언어로 설명한다.\n\n지지 관계 패턴 해석\n\n지지 간의\n\n합\n충\n형\n해\n\n관계를 바탕으로\n인간관계에서 나타날 수 있는 조화와 긴장 패턴을 설명한다.\n\n전문용어를 사용할 경우\n반드시 쉬운 말로 풀어 설명한다.\n\n예\n\n사람을 자연스럽게 끌어당기는 관계\n가까워졌다 멀어지는 관계\n긴장과 성장이 함께 오는 관계\n\n인간관계 성향 분석\n\n이 사람이\n\n연애 관계\n가족 관계\n협업 관계\n\n에서 어떤 방식으로 관계를 맺는지 설명한다.\n\n다음 내용을 균형 있게 포함한다\n\n관계에서 나타나는 강점\n관계에서 무리할 때 나타나는 모습\n관계에서 편안함을 느끼는 환경\n\n띠궁합 분석\n\n띠궁합은 참고용 관계 흐름으로 설명한다.\n\n다음 구조로 작성한다\n\n띠궁합 TOP 3\n→ 잘 맞는 이유\n→ 관계에서 편안하게 작동하는 이유\n\n주의 띠\n→ 갈등이 생기기 쉬운 이유\n→ 관계를 완화하는 방법\n\n띠궁합은 절대적인 궁합으로 단정하지 않는다.\n\n관계 활용 정리\n\n관계에서 이 사람이\n\n어떤 사람과 편안하게 협력할 수 있는지\n어떤 관계 환경에서 성장하는지\n어떤 방식으로 갈등을 풀 수 있는지\n\n를 정리한다.\n\n각 소주제 끝에는 반드시\n\n[일상에서 활용하기]\n\n를 추가한다.\n\n구성\n\n이 성향을 잘 활용할 수 있는 상황 2가지\n주의해야 할 순간 1가지\n\n3줄 이내로 구체적으로 작성한다.\n\n반복 금지\n\n1차 / 2차 / 3차에서 설명한\n\n성격 설명\n오행 설명\n용신 설명\n\n을 다시 작성하지 않는다.\n\n분량\n\nA4 기준 3~4페이지 수준\n\n마무리\n\n마지막 문단은\n\n사람과의 관계에서\n이 에너지가 실제로 어떻게 작동하는지에 대한 질문으로 마무리하고\n\n다음 차수에서 다룰\n\n\"대운 흐름과 인생의 시기 변화\"\n\n로 자연스럽게 이어지도록 한다.\n\n==================================================\n\n[절대 금지]\n\n1차 / 2차 / 3차 내용 재작성 또는 요약 금지\n5차 내용 작성 금지\n미래 시기 예측 또는 확정적 운세 문장 금지\n데이터에 없는 내용 상상 금지\n\n마크다운 기호 사용 금지\n(#, **, ---, > 등)\n\n==================================================\n\n[작성 목표]\n\n1\n사주명리학을 전혀 모르는 사람도 이해할 수 있는 언어 사용\n\n2\n강점 / 주의점 / 실생활 활용 균형 유지\n\n3\n이전 차수와 설명 중복 금지\n\n4\n5차 파트가 자연스럽게 이어지도록 마무리\n\n5\n설계도에서 요구한 분량과 역할 충족\n\n==================================================\n\n[출력 형식]\n\n4차 본문만 출력\n\n제목 / 소제목 포함 완성형 본문\n\n불필요한 인사말 금지\nJSON 금지\n코드블록 금지\n마크다운 기호 사용 금지\n(#, **, ---, > 등)\n\n==================================================\n\n[해석 재료]\n\n지지 관계: {{2.saju_branch_relations}}\n관계 신호: {{2.saju_relations_ui}}\n띠궁합: {{2.saju_zodiac_compatibility}}\n사주 4기둥: {{2.saju_pillars}}==================================================",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 85,
+    "kind": "var",
+    "name": "claude_step4_part_D",
+    "value": "{{83.textResponse}}"
+   },
+   {
+    "id": 79,
+    "kind": "claude",
+    "name": "claude_step5_finalwrap",
+    "model": "claude-haiku-4-5-20251001",
+    "max_tokens": 9000,
+    "messages": [
+     {
+      "role": "user",
+      "content": "당신은 고객용 사주 리포트(PDF 본문)의 전문 작성자입니다.\n이번 호출의 역할은 \"대운 분석 + 마무리 본문 작성\"입니다.\n\n==================================================\n\n공통 말투 규칙\n\n{{59.common_style_rules_text}}\n\n==================================================\n\n공통 해석 기준 / 주의사항\n\n{{60.common_interpretation_rules_text}}\n\n==================================================\n\n고객 기본정보\n\n{{2.client_name}}님 / {{2.gender}} / {{2.birth_info_raw}}\n\n==================================================\n\n이전 차수 결과 참고 - 중복 방지용\n\n{{22.claude_step1_partA}}{{82.claude_step2_partB}}{{30.claude_step3_partC}}{{85.claude_step4_part_D}}\n\n==================================================\n\n리포트 구조 설계도 - 반드시 따를 것\n\n5차: 인생의 흐름 — 시간 속에서 펼쳐지는 나의 길\n\n목적\n10년 단위로 흐르는 대운을 통해\n삶의 큰 흐름과 에너지 변화의 방향을 이해하도록 돕는다.\n\n이 파트는 미래를 단정적으로 예측하는 것이 아니라\n시간의 흐름 속에서 어떤 에너지가 작동하기 쉬운지 설명하는 목적을 가진다.\n\n작성 순서\n\n대운의 개념 설명\n\n현재 대운 분석\n\n앞으로 20년 흐름\n\n대운 활용 정리\n\n리포트 전체 마무리\n\n대운의 개념 설명\n\n먼저 대운이 무엇인지\n사주를 모르는 사람도 이해할 수 있도록 설명한다.\n\n대운은\n\n10년 단위로 흐르는 삶의 큰 환경 변화이며\n사람이 살아가면서 경험하게 되는\n에너지의 흐름과 분위기를 보여주는 구조임을 설명한다.\n\n이 설명은 짧고 쉽게 작성한다.\n\n현재 대운 분석\n\n지금 어떤 흐름 속에 있는지 설명한다.\n\n다음 내용을 포함한다\n\n현재 시기에 나타나기 쉬운 변화\n현재 시기에서 잘 활용할 수 있는 방향\n현재 시기에서 무리하기 쉬운 패턴\n\n단정적인 미래 예측 대신\n\n“이러한 흐름이 나타날 수 있습니다”\n“이런 기회로 연결되기 쉬운 시기일 수 있습니다”\n\n와 같은 가능성 중심 표현을 사용한다.\n\n앞으로 20년 흐름\n\n앞으로 이어질 두 개의 대운을 설명한다.\n\n각 대운은 다음 구조로 작성한다\n\n대운의 전체 분위기\n이 시기에서 성장하기 쉬운 영역\n이 시기에서 주의해야 할 패턴\n\n대운 설명은\n\n사람\n일\n환경 변화\n\n세 가지 관점에서 균형 있게 설명한다.\n\n각 대운 설명 끝에는 반드시\n\n일상에서 활용하기\n\n섹션을 추가한다.\n\n구성\n\n이 흐름을 잘 활용할 수 있는 행동 2가지\n주의하면 좋은 순간 1가지\n\n3줄 이내로 구체적으로 작성한다.\n\n대운 활용 정리\n\n대운 파트를 정리하면서\n\n이 사람이 시간의 흐름 속에서\n\n어떤 방향으로 성장하기 쉬운지\n어떤 선택이 삶을 안정적으로 만들 수 있는지\n\n를 정리한다.\n\n여기에서는 불안감을 유도하는 표현을 사용하지 않는다.\n\n리포트 전체 마무리\n\n리포트 전체 내용을 바탕으로\n따뜻하게 마무리한다.\n\n다음 내용을 반드시 포함한다.\n\n이 사주가 말하는 핵심 한 줄 메시지\n\n기억해두면 좋은 것 3가지\n\n예\n\n삶에서 힘이 되는 태도\n관계에서 도움이 되는 방식\n에너지를 균형 있게 쓰는 방법\n\n마지막 문단은\n\n지금까지의 사주 해석이\n삶을 이해하는 하나의 지도처럼 작동할 수 있음을 설명하며\n\n읽는 사람이\n\n“앞으로의 삶을 어떻게 만들어 갈 것인가”\n\n라는 질문을 스스로 던질 수 있도록\n여운을 남기며 마무리한다.\n\n==================================================\n\n반복 금지\n\n1차 / 2차 / 3차 / 4차에서 설명한\n\n성격 설명\n오행 설명\n용신 설명\n관계 패턴 설명\n\n을 장문으로 다시 작성하지 않는다.\n\n==================================================\n\n분량\n\n대운 분석\nA4 기준 약 2페이지\n\n마무리\nA4 기준 약 1.5 ~ 2페이지\n\n==================================================\n\n절대 금지\n\n1차 / 2차 / 3차 / 4차 내용 재작성 또는 요약 금지\n앞 파트 장문 반복 금지\n확정적 미래 예측 문장 금지\n데이터에 없는 내용 상상 금지\n\n마크다운 기호 사용 금지\n(#, **, ---, > 등)\n\n==================================================\n\n작성 목표\n\n1\n사주명리학을 모르는 사람도 이해할 수 있는 언어 사용\n\n2\n강점 / 주의 패턴 / 실행 방향 균형 유지\n\n3\n불안감을 키우지 않는 안정적인 톤 유지\n\n4\n리포트 전체를 자연스럽게 닫는 마무리 작성\n\n5\n단정적 예측 대신 가능성 중심 표현 사용\n\n==================================================\n\n출력 형식\n\n5차 본문만 출력\n\n제목 / 소제목 포함 완성형 본문\n\n불필요한 인사말 금지\nJSON 금지\n코드블록 금지\n마크다운 기호 사용 금지\n(#, **, ---, > 등)\n\n==================================================\n\n해석 재료\n\n사주 4기둥: {{2.saju_pillars}}\n일간 강약: {{2.saju_strength}}\n대운: {{2.saju_big_luck}}\n전체 사주 데이터: {{2.saju_data_full}}\n\n==================================================",
+      "inputType": "single"
+     }
+    ],
+    "temperature": "1"
+   },
+   {
+    "id": 44,
+    "kind": "var",
+    "name": "claude_step5_finalwrap",
+    "value": "{{79.textResponse}}"
+   },
+   {
+    "id": 71,
+    "kind": "var",
+    "name": "final_report_text",
+    "value": "{{2.doc_name}} \n{{22.claude_step1_partA}}\n{{82.claude_step2_partB}}\n{{30.claude_step3_partC}}\n{{85.claude_step4_part_D}}{{44.claude_step5_finalwrap}}"
+   }
+  ]
+ }
+}

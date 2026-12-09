@@ -2,10 +2,17 @@
   "functions": {
     "api/chat.js": {
       "maxDuration": 90
+    },
+    "api/report.js": {
+      "maxDuration": 300,
+      "memory": 1769
     }
   },
   "crons": [],
   "rewrites": [
-    { "source": "/api/referral", "destination": "/api/support" }
+    {
+      "source": "/api/referral",
+      "destination": "/api/support"
+    }
   ]
 }
