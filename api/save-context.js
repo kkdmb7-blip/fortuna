@@ -41,7 +41,7 @@ export default async function handler(req, res) {
 
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { user_id, people, situations, concerns, last_topics, emotion_pattern } = req.body;
+  const { user_id, people, situations, concerns, last_topics, emotion_pattern, memory_meta } = req.body;
   if (!user_id) return res.status(400).json({ error: 'user_id required' });
 
   try {
@@ -60,6 +60,8 @@ export default async function handler(req, res) {
         concerns: concerns || [],
         last_topics: last_topics || [],
         emotion_pattern: emotion_pattern || '',
+        // 기억마다 마지막으로 말한 날 (2026-12-09). 옛 앱은 안 보내니 그땐 칸을 건드리지 않는다
+        ...(memory_meta && typeof memory_meta === 'object' ? { memory_meta } : {}),
         updated_at: Date.now()
       })
     });
