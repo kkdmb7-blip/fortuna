@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import reportHandler from '../lib/report-api.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SB_SERVICE_KEY);
 const ADMIN_ID = '99f9f77a-2f2a-4055-ab44-421d1c070341';
@@ -23,6 +24,8 @@ function _isSupportAdmin(req) {
 
 const _CORS_ALLOWED = ['https://picolab.kr','https://www.picolab.kr','https://kkdmb7-blip.github.io','https://fortuna-silk.vercel.app'];
 export default async function handler(req, res) {
+  // /api/report (메일 리포트, 메이크 대체) — vercel.json rewrite 로 여기 들어온다. Hobby 12개 한도 때문
+  if (req.query && req.query.__route === 'report') return reportHandler(req, res);
   const _origin = req.headers.origin || '';
   res.setHeader('Access-Control-Allow-Origin', _CORS_ALLOWED.includes(_origin) ? _origin : _CORS_ALLOWED[0]);
   res.setHeader('Vary', 'Origin');
