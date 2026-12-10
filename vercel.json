@@ -17,6 +17,10 @@
     {
       "source": "/api/report",
       "destination": "/api/support?__route=report"
+    },
+    {
+      "source": "/api/ai-call",
+      "destination": "/api/support?__route=ai-call"
     }
   ]
 }
