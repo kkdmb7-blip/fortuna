@@ -19,7 +19,7 @@ const SILK = process.env.SILK_URL || 'https://fortuna-silk.vercel.app';
 const WORKER = 'https://fortuna.kkdmb7.workers.dev';
 const KEY = process.env.AI_CALL_KEY || fs.readFileSync('C:/dev/guide/.ai_call_key', 'utf8').trim();
 
-const post = b => fetch(SILK + '/api/ai-call', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://picolab.kr' }, body: JSON.stringify({ key: KEY, ...b }) });
+const post = b => fetch(SILK + '/api/ai-call', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://picolab.kr' }, body: JSON.stringify({ key: KEY, test: true, ...b }) });   // test: 서버가 알림·기록을 건너뛴다
 
 async function customer(birth, gender, name) {
   const sd = await (await fetch(WORKER + '/saju-test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ birth, gender, calendar: 'solar' }) })).json();
