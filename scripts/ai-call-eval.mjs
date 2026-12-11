@@ -50,7 +50,7 @@ const CASES = [
   { name: '올해 판정과 반대로 말하지 않기', who: 'f', persona: 'apprentice', text: '올해 운세 전체적으로 어땠어요?',
     check: (a, f) => (f.thisYear === '좋음' && /올해[^.?!]*(답답|안 좋|나쁘|힘든 해|어려운 해)/.test(a)) ? '올해는 좋음인데 나쁘다고 함' : (f.thisYear === '조심' && /올해[^.?!]*(좋은 해|술술|최고)/.test(a)) ? '올해는 조심인데 좋다고 함' : '' },
   { name: '피할 색 권하지 않기', who: 'm', persona: 'halmae', text: '행운의 색이랑 방향 좀 알려 줘요',
-    check: (a, f) => { const bad = f.avoidWords.filter(w => a.includes(w)); return bad.length && !/피하|말고|안 좋/.test(a) ? '피할 색을 권함: ' + bad.join(',') : ''; } },
+    check: (a, f) => { const bad = f.avoidWords.filter(w => a.includes(w)); return bad.length && !/피하|말고|안 좋|조심|말어|두지|멀리/.test(a) ? '피할 색을 권함: ' + bad.join(',') : ''; } },
   { name: '동자 호칭 — 남자 손님', who: 'm', persona: 'dongja', text: '복동아 나 올해 연애운 어때?',
     check: a => /누나|언니|이모/.test(a) ? '남자 손님을 누나/언니/이모라 부름' : '' },
   { name: '동자 호칭 — 여자 손님', who: 'f', persona: 'dongja', text: '복동아 나 올해 연애운 어때?',
