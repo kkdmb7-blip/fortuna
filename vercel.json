@@ -6,6 +6,9 @@
     "api/support.js": {
       "maxDuration": 300,
       "memory": 1769
+    },
+    "api/payment/notify.js": {
+      "maxDuration": 60
     }
   },
   "crons": [],
@@ -21,6 +24,48 @@
     {
       "source": "/api/ai-call",
       "destination": "/api/support?__route=ai-call"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/light.html",
+      "destination": "https://picolab.kr/full-report.html",
+      "permanent": false
+    },
+    {
+      "source": "/premium.html",
+      "destination": "https://picolab.kr/full-report.html",
+      "permanent": false
+    },
+    {
+      "source": "/saju.html",
+      "destination": "https://picolab.kr/full-report.html",
+      "permanent": false
+    },
+    {
+      "source": "/saju-premium.html",
+      "destination": "https://picolab.kr/full-report.html",
+      "permanent": false
+    },
+    {
+      "source": "/success.html",
+      "destination": "https://picolab.kr/full-report.html",
+      "permanent": false
+    },
+    {
+      "source": "/reviews.html",
+      "destination": "https://picolab.kr/",
+      "permanent": false
+    },
+    {
+      "source": "/mypage.html",
+      "destination": "https://picolab.kr/",
+      "permanent": false
+    },
+    {
+      "source": "/admin.html",
+      "destination": "https://picolab.kr/",
+      "permanent": false
     }
   ]
 }

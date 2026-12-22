@@ -1,10 +1,12 @@
 // fortuna-silk.vercel.app/api/payment/notify.js
-// 포트원 V2 웹훅 수신 — 결제 완료 시 Supabase orders 테이블 상태 업데이트
+// 포트원 V2 웹훅 수신 — 종합 리포트 결제가 끝나면 글쓰기 시작
 // PortOne 콘솔에서 웹훅 URL: https://fortuna-silk.vercel.app/api/payment/notify
 //
 // 보안 layer (이중 방어):
 //   1) PortOne webhook signature 검증 (env.PORTONE_WEBHOOK_SECRET) — 위조 차단
 //   2) PortOne API 재조회로 status:PAID 확인 — webhook 우회 시도 차단
+
+import { confirmPaid } from '../../lib/report-api.js';
 
 // @portone/server-sdk 는 dynamic import (빌드 실패 회피 + 미사용 시 부담 0)
 let _portoneWebhook = null;
@@ -20,10 +22,7 @@ async function _getPortoneWebhook() {
   }
 }
 
-const PORTONE_SECRET = process.env.PORTONE_SECRET_KEY || process.env.PORTONE_SECRET; // PortOne API 인증 키
 const PORTONE_WEBHOOK_SECRET = process.env.PORTONE_WEBHOOK_SECRET; // PortOne webhook 시그니처 검증용
-const SB_URL = 'https://afktkixkbcirsknahbmx.supabase.co';
-const SB_KEY = process.env.SB_SERVICE_KEY;
 
 // Vercel 함수에서 raw body 받기 — webhook signature 검증에는 raw body 가 필요
 export const config = { api: { bodyParser: false } };
@@ -76,36 +75,12 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, skipped: type });
     }
 
-    const { paymentId, txId } = data || {};
+    const { paymentId } = data || {};
     if (!paymentId) return res.status(400).json({ error: 'paymentId missing' });
 
-    // PortOne API로 결제 검증 (이중 방어)
-    const verifyRes = await fetch(`https://api.portone.io/payments/${encodeURIComponent(paymentId)}`, {
-      headers: { 'Authorization': `PortOne ${PORTONE_SECRET}` },
-    });
-    const payment = await verifyRes.json();
-
-    if (payment.status !== 'PAID') {
-      console.warn('[notify] payment not PAID:', payment.status, paymentId);
-      return res.status(200).json({ ok: false, status: payment.status });
-    }
-
-    // Supabase orders 테이블 status 업데이트
-    if (SB_KEY) {
-      await fetch(`${SB_URL}/rest/v1/orders?order_id=eq.${encodeURIComponent(paymentId)}`, {
-        method: 'PATCH',
-        headers: {
-          'apikey': SB_KEY,
-          'Authorization': `Bearer ${SB_KEY}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=minimal',
-        },
-        body: JSON.stringify({
-          status: 'paid',
-          payment_key: txId || paymentId,
-        }),
-      });
-    }
+    // 종합 리포트 주문이면 결제를 확인하고 글쓰기를 시작한다(손님이 결제 뒤 화면을 닫아도 받게).
+    // confirmPaid 가 포트원에 다시 물어보므로 웹훅을 흉내 내도 소용없다. Orb 충전(ORB-)은 충전 화면이 처리한다.
+    if (String(paymentId).startsWith('TOTAL-')) return res.status(200).json(await confirmPaid(paymentId));
 
     return res.status(200).json({ ok: true });
   } catch (e) {
