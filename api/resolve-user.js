@@ -5,6 +5,22 @@ import { randomUUID } from 'crypto';
 
 const SB_URL = 'https://ymghmfkqctckxxysxkvy.supabase.co';
 
+/* 진짜 손님 가입은 카카오·구글 로그인이 준 이메일(또는 kakao_id)로만 온다. 그 밖은 새 계정을 만들지 않는다 */
+const BOT_UA = /HeadlessChrome|Playwright|puppeteer|PhantomJS|Selenium|webdriver|python-requests|node-fetch|undici|curl\/|wget|axios|^node$|^Deno/i;
+const TEST_DOMAIN = /^(example\.(com|net|org)|test\.(com|kr)|b\.c|a\.b|localhost)$|\.(test|local|invalid|example|localhost)$/i;
+function fakeSignupReason(req, email) {
+  const ua = String(req.headers['user-agent'] || '');
+  const ch = String(req.headers['sec-ch-ua'] || '');
+  if (!ua.trim()) return 'no_user_agent';
+  if (BOT_UA.test(ua) || /HeadlessChrome/i.test(ch)) return 'automated_browser';
+  if (email) {
+    const m = String(email).trim().match(/^[^\s@]+@([^\s@]+\.[a-z]{2,})$/i);
+    if (!m) return 'bad_email';
+    if (TEST_DOMAIN.test(m[1])) return 'test_email';
+  }
+  return null;
+}
+
 const _CORS_ALLOWED = ['https://picolab.kr','https://www.picolab.kr','https://kkdmb7-blip.github.io','https://fortuna-silk.vercel.app'];
 export default async function handler(req, res) {
   const _origin = req.headers.origin || '';
@@ -86,6 +102,10 @@ export default async function handler(req, res) {
     }
 
     // 3. 없으면 새 레코드 생성
+    // 2026-12-22 시험 스크립트가 가짜 이메일(a@b.c)로 새 계정·가입 보너스를 만든 일 → 새로 만들기만 막는다(있는 계정 찾기는 그대로).
+    //   막는 것: 자동 브라우저(HeadlessChrome·Playwright 등)에서 온 요청, 이메일 모양이 아닌 것·시험용 주소
+    const why = fakeSignupReason(req, email);
+    if (why) return res.status(403).json({ error: 'signup_blocked', reason: why });
     const newId = randomUUID();
     const newRecord = { id: newId, email: email || null, name: name || '포르투나 회원' };
     if (kakao_id) newRecord.kakao_id = String(kakao_id);
