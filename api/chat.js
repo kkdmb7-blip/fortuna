@@ -1,6 +1,8 @@
 // fortuna-silk.vercel.app/api/chat.js
 // Vercel Serverless Function - Claude Haiku 채팅 중계 + RAG (지식DB + 규칙DB)
 
+import { owner } from '../lib/owner.js';
+
 const ANTHROPIC_KEY = process.env.ANTHROPIC_KEY;
 const OPENAI_KEY    = process.env.OPENAI_API_KEY;
 const SB_URL        = 'https://ymghmfkqctckxxysxkvy.supabase.co';
@@ -349,7 +351,7 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', allowOrigin);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Access-Control-Expose-Headers', 'X-Orb-Ticket');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -364,6 +366,8 @@ export default async function handler(req, res) {
               || /^kakao_\d+$/.test(_uid)
               || _uid === 'anonymous';
   if (!UID_OK) return res.status(400).json({ error: 'invalid_user_id' });
+  // 오브를 쓰거나 하루 무료 대화를 쓰는 것은 본인만. 로그인 없는 맛보기(skip_orb)는 그대로 — 하루 한도가 막는다
+  if (body.skip_orb !== true && !(await owner(req, res, _uid))) return;
 
   // ── 보안: messages 크기/형식 검증 (token 비용 폭주 방지) ──
   if (!Array.isArray(messages) || messages.length === 0 || messages.length > 50) {

@@ -3,6 +3,8 @@
 // Input: { ilgan, tomorrow_ilgan, mood, events[], memo }
 // Output: { feedback }
 
+import { uidOf, dayLimit } from '../lib/owner.js';
+
 const ANTHROPIC_KEY = process.env.ANTHROPIC_KEY;
 
 const MOOD_LABEL = {
@@ -32,11 +34,15 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', _CORS_ALLOWED.includes(_origin) ? _origin : _CORS_ALLOWED[0]);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   if (!ANTHROPIC_KEY) return res.status(500).json({ error: 'Missing ANTHROPIC_KEY' });
+  // 로그인한 사람만, 하루 10번까지. 지금은 부르는 화면이 없다 (2026-12-26)
+  const who = await uidOf(req).catch(() => null);
+  if (!who) return res.status(401).json({ error: 'need_login' });
+  if (!(await dayLimit('dfb:' + who, 10))) return res.status(429).json({ error: 'day_limit' });
 
   const { ilgan, tomorrow_ilgan, mood, events, memo } = req.body || {};
   if (!ilgan || !mood) return res.status(400).json({ error: 'ilgan, mood 필요' });

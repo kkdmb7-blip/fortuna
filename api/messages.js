@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { owner } from '../lib/owner.js';
 const sb = createClient(process.env.SUPABASE_URL, process.env.SB_SERVICE_KEY);
 
 const _CORS_ALLOWED = ['https://picolab.kr','https://www.picolab.kr','https://kkdmb7-blip.github.io','https://fortuna-silk.vercel.app'];
@@ -7,13 +8,13 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', _CORS_ALLOWED.includes(_origin) ? _origin : _CORS_ALLOWED[0]);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   if (req.method === 'GET') {
-    const uid = req.query.user_id;
+    const uid = await owner(req, res, req.query.user_id);
+    if (!uid) return;
     const sid = req.query.session_id;
-    if (!uid) return res.status(400).json({ error: 'user_id required' });
     let query = sb.from('chat_messages').select('*').eq('user_id', uid);
     if (sid) query = query.eq('session_id', sid);
     const { data, error } = await query.order('created_at', { ascending: false }).limit(50);
@@ -22,7 +23,9 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
-    const { user_id, id, role, content, created_at, session_id } = req.body || {};
+    const { id, role, content, created_at, session_id } = req.body || {};
+    const user_id = await owner(req, res, (req.body || {}).user_id);
+    if (!user_id) return;
     const { error } = await sb.from('chat_messages').insert({ id, user_id, role, content, created_at, session_id });
     if (error) return res.status(500).json({ error: error.message });
     // 사용자 메시지일 때 오늘 날짜(KST)로 daily_reset_at 업데이트 → 오늘 접속자 통계용

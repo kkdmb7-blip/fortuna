@@ -1,26 +1,21 @@
 import { createClient } from '@supabase/supabase-js';
 import reportHandler from '../lib/report-api.js';
 import aiCallHandler from '../lib/ai-call.js';
+import { owner, uidOf, LOGIN_GUARD } from '../lib/owner.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SB_SERVICE_KEY);
 const ADMIN_ID = '99f9f77a-2f2a-4055-ab44-421d1c070341';
 
-// Admin 인증 헬퍼: Bearer ADMIN_SECRET 우선, 없으면 backwards-compat 으로 admin_id 검증.
-// 운영자가 Vercel env 에 ADMIN_SECRET 등록 시 즉시 강화 (admin_id 평문 노출 우회 차단).
-function _isSupportAdmin(req) {
-  try {
-    const adminSecret = process.env.ADMIN_SECRET;
-    if (adminSecret) {
-      const auth = req.headers.authorization || req.headers.Authorization || '';
-      if (auth.startsWith('Bearer ') && auth.slice(7) === adminSecret) return true;
-      const xs = req.headers['x-admin-secret'] || '';
-      if (xs && xs === adminSecret) return true;
-    }
-    // admin_id 파라미터 방식 병행 허용 (memox 등 클라이언트 앱용)
-    const adminId = (req.query && req.query.admin_id) || (req.body && req.body.admin_id) || '';
-    if (adminId === ADMIN_ID) return true;
-  } catch(e) {}
-  return false;
+// 관리자 확인 (2026-12-26): 관리자 비밀키이거나, 사장님 계정으로 로그인한 증표.
+// 예전엔 화면 코드에 적힌 관리자 번호(admin_id)만 보내면 통과돼 누구나 문의·통계를 볼 수 있었다.
+async function _isSupportAdmin(req) {
+  const secret = process.env.ADMIN_SECRET;
+  const auth = String(req.headers.authorization || '');
+  if (secret && (auth === 'Bearer ' + secret || req.headers['x-admin-secret'] === secret)) return true;
+  const said = (req.query && req.query.admin_id) || (req.body && req.body.admin_id) || '';
+  if (said !== ADMIN_ID) return false;
+  if (!LOGIN_GUARD) return true;
+  return (await uidOf(req)) === ADMIN_ID;
 }
 
 const _CORS_ALLOWED = ['https://picolab.kr','https://www.picolab.kr','https://kkdmb7-blip.github.io','https://fortuna-silk.vercel.app'];
@@ -33,12 +28,13 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', _CORS_ALLOWED.includes(_origin) ? _origin : _CORS_ALLOWED[0]);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   // GET: 관리자 통계 / 문의 목록 / 본인 문의
   if (req.method === 'GET') {
-    const { admin_id, user_id, action } = req.query;
+    const { user_id, action } = req.query;
+    const isAdmin = await _isSupportAdmin(req).catch(() => false);
 
     // 공개 통계 (총 상담수)
     if (action === 'public-stats') {
@@ -48,7 +44,7 @@ export default async function handler(req, res) {
     }
 
     // 관리자 통계
-    if (action === 'stats' && _isSupportAdmin(req)) {
+    if (action === 'stats' && isAdmin) {
       const todayKST = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
       const [
         { count: totalUsers },
@@ -67,7 +63,7 @@ export default async function handler(req, res) {
     }
 
     // 관리자 문의 목록
-    if (_isSupportAdmin(req)) {
+    if (isAdmin) {
       const { data, error } = await sb.from('support_tickets').select('*').order('created_at', { ascending: false }).limit(50);
       if (error) return res.status(500).json({ error: error.message });
       return res.json({ tickets: data });
@@ -75,6 +71,7 @@ export default async function handler(req, res) {
 
     // 본인 문의
     if (user_id) {
+      if (!(await owner(req, res, user_id))) return;
       const { data, error } = await sb.from('support_tickets').select('*').eq('user_id', user_id).order('created_at', { ascending: false }).limit(20);
       if (error) return res.status(500).json({ error: error.message });
       return res.json({ tickets: data });
@@ -88,28 +85,11 @@ export default async function handler(req, res) {
     const { referrer_id, referee_id } = req.body || {};
     if (!referrer_id || !referee_id) return res.status(400).json({ error: 'missing fields' });
     if (referrer_id === referee_id) return res.status(400).json({ error: 'self_referral' });
-    const { data: existing } = await sb.from('referrals').select('id').eq('referee_id', referee_id).limit(1);
-    if (existing && existing.length > 0) return res.status(409).json({ error: 'already_referred' });
-    const { data: inserted, error: e1 } = await sb.from('referrals').insert({ referrer_id, referee_id, rewarded: true, created_at: Date.now() }).select('id').single();
-    if (e1) return res.status(500).json({ error: e1.message });
-    const now = new Date().toISOString();
-    // 3필드 동시 읽기/쓰기: balance = free_balance + paid_balance 불변 유지
-    const { data: refData } = await sb.from('orb_balance').select('balance,free_balance,paid_balance').eq('user_id', referrer_id).maybeSingle();
-    if (!refData) { await sb.from('referrals').delete().eq('id', inserted.id); return res.status(404).json({ error: 'referrer_not_found' }); }
-    const refFree = refData.free_balance || 0;
-    const refNewPaid = (refData.paid_balance || 0) + 50;
-    const refNewBal = refFree + refNewPaid;
-    const { error: e2 } = await sb.from('orb_balance').update({ balance: refNewBal, free_balance: refFree, paid_balance: refNewPaid, updated_at: now }).eq('user_id', referrer_id);
-    if (e2) { await sb.from('referrals').delete().eq('id', inserted.id); return res.status(500).json({ error: e2.message }); }
-    await sb.from('orb_transactions').insert({ user_id: referrer_id, type: 'referral_reward', amount: 50, description: '친구 초대 보상', balance_after: refNewBal, created_at: now });
-    const { data: eeData } = await sb.from('orb_balance').select('balance,free_balance,paid_balance').eq('user_id', referee_id).maybeSingle();
-    if (eeData) {
-      const eeFree = eeData.free_balance || 0;
-      const eeNewPaid = (eeData.paid_balance || 0) + 50;
-      const eeNewBal = eeFree + eeNewPaid;
-      await sb.from('orb_balance').update({ balance: eeNewBal, free_balance: eeFree, paid_balance: eeNewPaid, updated_at: now }).eq('user_id', referee_id);
-      await sb.from('orb_transactions').insert({ user_id: referee_id, type: 'referral_bonus', amount: 50, description: '초대받기 보상', balance_after: eeNewBal, created_at: now });
-    }
+    // 초대받은 본인만, 카카오로 새로 가입한 지 7일 안에 한 번 (확인·지급은 DB 함수가 한 번에)
+    if (!(await owner(req, res, referee_id))) return;
+    const { data: rf, error: re } = await sb.rpc('orb_referral', { p_referrer: String(referrer_id), p_referee: String(referee_id) });
+    if (re) return res.status(500).json({ error: re.message });
+    if (!rf || !rf.ok) return res.status(409).json({ error: (rf && rf.error) || 'failed' });
     return res.json({ ok: true, added: 50 });
   }
 
@@ -117,6 +97,7 @@ export default async function handler(req, res) {
   if (req.method === 'POST') {
     const { user_id, user_name, user_email, category, message } = req.body || {};
     if (!user_id || !message) return res.status(400).json({ error: 'user_id, message 필수' });
+    if (!(await owner(req, res, user_id))) return;
 
     const { data, error } = await sb.from('support_tickets').insert({
       user_id, user_name: user_name || null, user_email: user_email || null,
@@ -152,9 +133,7 @@ export default async function handler(req, res) {
   // PATCH: 관리자 답변
   if (req.method === 'PATCH') {
     const { ticket_id, admin_reply, status } = req.body || {};
-    // PATCH 는 body 의 admin_id 를 query 로 옮겨 _isSupportAdmin 헬퍼와 일치시킴
-    const fakeReq = { headers: req.headers, query: { admin_id: (req.body || {}).admin_id || '' } };
-    if (!_isSupportAdmin(fakeReq)) return res.status(403).json({ error: 'forbidden' });
+    if (!(await _isSupportAdmin(req).catch(() => false))) return res.status(403).json({ error: 'forbidden' });
 
     const update = { updated_at: new Date().toISOString() };
     if (admin_reply) update.admin_reply = admin_reply;

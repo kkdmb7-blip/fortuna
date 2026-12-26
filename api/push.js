@@ -3,6 +3,7 @@
 // 개인화 AI 푸시: chat_users.saju_data로 one-liner 생성 → 메모x 시드 채팅 진입
 // 환경변수: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_EMAIL, SB_SERVICE_KEY, ANTHROPIC_KEY
 
+import { owner } from '../lib/owner.js';
 import webpush from 'web-push';
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
@@ -114,7 +115,7 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', _CORS_ALLOWED.includes(_origin) ? _origin : _CORS_ALLOWED[0]);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   // GET ?action=vapid-key: VAPID 공개키 반환 (picolab 프론트용)
@@ -128,7 +129,8 @@ export default async function handler(req, res) {
     if (!SB_KEY0) return res.status(500).json({ error: 'no service key' });
     const headers0 = { 'apikey': SB_KEY0, 'Authorization': `Bearer ${SB_KEY0}`, 'Content-Type': 'application/json' };
     const seedId = req.query.seed;
-    const reqUid = req.query.user_id;
+    const reqUid = await owner(req, res, req.query.user_id);
+    if (!reqUid) return;
     try {
       const r = await fetch(
         `${SB_URL}/rest/v1/push_logs?id=eq.${encodeURIComponent(seedId)}&select=*&limit=1`,
@@ -137,7 +139,7 @@ export default async function handler(req, res) {
       const rows = await r.json();
       const row = Array.isArray(rows) && rows[0];
       if (!row) return res.status(404).json({ error: 'not found' });
-      if (reqUid && row.user_id !== reqUid) return res.status(403).json({ error: 'forbidden' });
+      if (row.user_id !== reqUid) return res.status(403).json({ error: 'forbidden' });
       if (!row.opened_at) {
         await fetch(
           `${SB_URL}/rest/v1/push_logs?id=eq.${encodeURIComponent(seedId)}`,
@@ -319,7 +321,8 @@ export default async function handler(req, res) {
     // 구독 저장
     const { user_id, subscription } = body;
     if (!user_id || !subscription) return res.status(400).json({ error: 'missing fields' });
-    await fetch(`${SB_URL}/rest/v1/push_subscriptions?user_id=eq.${user_id}`, { method: 'DELETE', headers: headers0 });
+    if (!(await owner(req, res, user_id))) return;
+    await fetch(`${SB_URL}/rest/v1/push_subscriptions?user_id=eq.${encodeURIComponent(user_id)}`, { method: 'DELETE', headers: headers0 });
     const resp = await fetch(`${SB_URL}/rest/v1/push_subscriptions`, {
       method: 'POST',
       headers: { ...headers0, 'Prefer': 'return=minimal' },

@@ -1,6 +1,8 @@
 // fortuna-silk.vercel.app/api/pet-advice
 // 용신 다마고치 - 오늘 일진 + 용신 + 프로필 기반 맞춤 조언 (Orb 소모 없음)
 
+import { uidOf, dayLimit } from '../lib/owner.js';
+
 const ANTHROPIC_KEY = process.env.ANTHROPIC_KEY;
 
 const _CORS_ALLOWED = ['https://picolab.kr','https://www.picolab.kr','https://kkdmb7-blip.github.io','https://fortuna-silk.vercel.app'];
@@ -9,12 +11,16 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', _CORS_ALLOWED.includes(_origin) ? _origin : _CORS_ALLOWED[0]);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).end();
 
   const { yongsin, element, day_pillar, profile } = req.body || {};
   if (!ANTHROPIC_KEY) return res.status(500).json({ error: 'missing key' });
+  // 로그인한 사람만, 하루 10번까지. 지금은 부르는 화면이 없다 (2026-12-26)
+  const who = await uidOf(req).catch(() => null);
+  if (!who) return res.status(401).json({ error: 'need_login' });
+  if (!(await dayLimit('pet:' + who, 10))) return res.status(429).json({ error: 'day_limit' });
 
   const elemLabel = { wood:'목(木)', fire:'화(火)', earth:'토(土)', metal:'금(金)', water:'수(水)' };
   const elemName = elemLabel[element] || element || '미정';

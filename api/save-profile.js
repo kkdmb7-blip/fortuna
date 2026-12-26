@@ -1,6 +1,8 @@
 // fortuna-silk.vercel.app/api/save-profile
 // 카카오 유저 프로필 저장 + 이벤트 로깅 + 구독 관리 (12함수 한도 통합)
 
+import { owner } from '../lib/owner.js';
+
 const SB_URL = 'https://ymghmfkqctckxxysxkvy.supabase.co';
 const PO_API = 'https://api.portone.io';
 const CHANNEL_KEY = 'channel-key-c7608d6b-f758-4bbb-a0ad-252c5141c50c';
@@ -15,7 +17,7 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', _CORS_ALLOWED.includes(_origin) ? _origin : _CORS_ALLOWED[0]);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const SB_KEY = process.env.SB_SERVICE_KEY;
@@ -24,8 +26,8 @@ export default async function handler(req, res) {
 
   // ── GET ?action=subscription: 구독 상태 조회 ──
   if (req.method === 'GET' && req.query.action === 'subscription') {
-    const { user_id } = req.query;
-    if (!user_id) return res.status(400).json({ error: 'user_id required' });
+    const user_id = await owner(req, res, req.query.user_id);
+    if (!user_id) return;
     try {
       const r = await fetch(`${SB_URL}/rest/v1/subscriptions?user_id=eq.${encodeURIComponent(user_id)}&status=eq.active&order=created_at.desc&limit=1`, { headers: sbH });
       const data = await r.json();
@@ -35,8 +37,8 @@ export default async function handler(req, res) {
 
   // ── DELETE ?action=subscription: 구독 취소 ──
   if (req.method === 'DELETE' && req.query.action === 'subscription') {
-    const { user_id } = req.body || {};
-    if (!user_id) return res.status(400).json({ error: 'user_id required' });
+    const user_id = await owner(req, res, (req.body || {}).user_id);
+    if (!user_id) return;
     try {
       await fetch(`${SB_URL}/rest/v1/subscriptions?user_id=eq.${encodeURIComponent(user_id)}&status=eq.active`, { method: 'PATCH', headers: sbH, body: JSON.stringify({ status: 'cancelled', cancelled_at: new Date().toISOString() }) });
       return res.status(200).json({ ok: true });
@@ -110,6 +112,7 @@ export default async function handler(req, res) {
   if (req.query.action === 'subscription') {
     const { user_id, plan, billing_key, user_name, user_email } = req.body || {};
     if (!user_id || !plan || !billing_key) return res.status(400).json({ error: 'user_id, plan, billing_key required' });
+    if (!(await owner(req, res, user_id))) return;
     const planInfo = PLANS[plan];
     if (!planInfo) return res.status(400).json({ error: 'invalid plan' });
     const PO_SECRET = process.env.PORTONE_SECRET_KEY;
@@ -139,13 +142,21 @@ export default async function handler(req, res) {
   // ── POST 기본: 프로필 저장 ──
   const profile = req.body;
   if (!profile || !profile.id) return res.status(400).json({ error: 'profile.id required' });
+  const uid = await owner(req, res, profile.id);
+  if (!uid) return;
+  // 손님이 바꿀 수 있는 칸만 (카카오 번호·이메일·결제 횟수는 안 됨)
+  const CAN = ['name', 'birth_date', 'birth_time', 'birth_place', 'gender', 'saju_data', 'astro_data', 'calendar', 'is_leap_month', 'persona', 'gemini_key'];
+  const patch = { updated_at: Date.now() };
+  for (const k of CAN) if (k in profile) patch[k] = profile[k];
   try {
-    const resp = await fetch(`${SB_URL}/rest/v1/chat_users`, {
-      method: 'POST',
-      headers: { ...sbH, 'Prefer': 'resolution=merge-duplicates,return=representation' },
-      body: JSON.stringify(profile)
+    const resp = await fetch(`${SB_URL}/rest/v1/chat_users?id=eq.${encodeURIComponent(uid)}`, {
+      method: 'PATCH',
+      headers: { ...sbH, 'Prefer': 'return=representation' },
+      body: JSON.stringify(patch)
     });
+    if (!resp.ok) { console.error('[save-profile]', resp.status, (await resp.text()).slice(0, 200)); return res.status(500).json({ error: 'save_failed' }); }
     const data = await resp.json();
+    if (!Array.isArray(data) || !data.length) return res.status(404).json({ error: 'not_found' });
     return res.status(200).json({ ok: true, data });
   } catch (e) { return res.status(500).json({ error: e.message }); }
 }

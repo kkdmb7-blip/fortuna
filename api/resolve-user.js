@@ -2,6 +2,7 @@
 // 이메일로 유저 조회 또는 신규 생성 (서비스 키 사용, RLS 우회)
 
 import { randomUUID } from 'crypto';
+import { owner, uidOf, readProof, bearer, LOGIN_GUARD } from '../lib/owner.js';
 
 const SB_URL = 'https://ymghmfkqctckxxysxkvy.supabase.co';
 
@@ -27,23 +28,41 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', _CORS_ALLOWED.includes(_origin) ? _origin : _CORS_ALLOWED[0]);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   if (req.method === 'DELETE') {
-    const { user_id } = req.body || {};
+    const user_id = await owner(req, res, (req.body || {}).user_id);
+    if (!user_id) return;
     const SB_KEY2 = process.env.SB_SERVICE_KEY;
     // 대화 내역만 삭제 (chat_users 행은 절대 삭제하지 않음 — ID 안정성 보장)
-    await fetch(SB_URL + '/rest/v1/chat_messages?user_id=eq.' + user_id, {
+    const del = await fetch(SB_URL + '/rest/v1/chat_messages?user_id=eq.' + encodeURIComponent(user_id), {
       method: 'DELETE',
       headers: { 'apikey': SB_KEY2, 'Authorization': 'Bearer ' + SB_KEY2 }
     });
+    if (!del.ok) return res.status(500).json({ error: 'delete ' + del.status });
     return res.json({ ok: true });
   }
 
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { email, name, kakao_id, source } = req.body || {};
+  // 누구인지는 카카오가 확인한 것만 믿는다 (2026-12-26). 화면이 보낸 이메일·카카오 번호로는 찾아 주지 않는다.
+  //   로그인 직후: proof(증표) → 찾거나 새로 만든다 / 이미 로그인한 사람: Authorization 증표 → 본인 것만
+  let { email, name, kakao_id, source, proof } = req.body || {};
+  try {
+    if (proof) {
+      const pf = await readProof(proof);
+      if (!pf) return res.status(401).json({ error: 'need_login' });
+      kakao_id = pf.kid; email = pf.email; name = pf.name || name;
+    } else if (bearer(req)) {
+      const uid = await uidOf(req);
+      if (!uid) return res.status(401).json({ error: 'need_login' });
+      const K = process.env.SB_SERVICE_KEY;
+      const r = await fetch(`${SB_URL}/rest/v1/chat_users?id=eq.${encodeURIComponent(uid)}&select=*&limit=1`, { headers: { apikey: K, Authorization: `Bearer ${K}` } });
+      const row = r.ok ? (await r.json())[0] : null;
+      return row ? res.status(200).json(row) : res.status(404).json({ error: 'not_found' });
+    } else if (LOGIN_GUARD) return res.status(401).json({ error: 'need_login' });
+  } catch (e) { console.error('[resolve-user auth]', e.message); return res.status(503).json({ error: 'auth_unavailable' }); }
   if (!email && !kakao_id) return res.status(400).json({ error: 'email or kakao_id required' });
 
   const SB_KEY = process.env.SB_SERVICE_KEY;

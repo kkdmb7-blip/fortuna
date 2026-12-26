@@ -1,6 +1,8 @@
 // fortuna-silk.vercel.app/api/save-context
 // 카카오 유저 user_context 누적 저장 (서비스 키 사용, RLS 우회)
 
+import { owner } from '../lib/owner.js';
+
 const SB_URL = 'https://ymghmfkqctckxxysxkvy.supabase.co';
 
 const ALLOWED_ORIGINS = [
@@ -26,8 +28,8 @@ export default async function handler(req, res) {
 
   // GET: 유저 맥락 조회
   if (req.method === 'GET') {
-    const user_id = req.query.user_id;
-    if (!user_id) return res.status(400).json({ error: 'user_id required' });
+    const user_id = await owner(req, res, req.query.user_id);
+    if (!user_id) return;
     try {
       const resp = await fetch(`${SB_URL}/rest/v1/user_context?user_id=eq.${encodeURIComponent(user_id)}&limit=1`, {
         headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
@@ -41,11 +43,12 @@ export default async function handler(req, res) {
 
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
+  const user_id = await owner(req, res, (req.body || {}).user_id);
+  if (!user_id) return;
   // POST {action:'reflect', user_id}: 쌓인 기억으로 '이 분의 경향'(결론) 만들기. 함수 개수 한도라 여기 둔다.
-  if (req.body && req.body.action === 'reflect') return reflect(req, res, SB_KEY);
+  if (req.body && req.body.action === 'reflect') return reflect(user_id, res, SB_KEY);
 
-  const { user_id, people, situations, concerns, last_topics, emotion_pattern, memory_meta } = req.body;
-  if (!user_id) return res.status(400).json({ error: 'user_id required' });
+  const { people, situations, concerns, last_topics, emotion_pattern, memory_meta } = req.body || {};
 
   try {
     const resp = await fetch(`${SB_URL}/rest/v1/user_context`, {
@@ -84,9 +87,7 @@ export default async function handler(req, res) {
 const REFLECT_MODEL = process.env.REFLECT_MODEL || 'claude-haiku-5-5';
 const kstDate = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 
-async function reflect(req, res, SB_KEY) {
-  const user_id = req.body.user_id;
-  if (!user_id || typeof user_id !== 'string') return res.status(400).json({ error: 'user_id required' });
+async function reflect(user_id, res, SB_KEY) {
   const ANTHROPIC_KEY = process.env.ANTHROPIC_KEY;
   if (!ANTHROPIC_KEY) return res.status(500).json({ error: 'Server config error' });
   const H = { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` };
