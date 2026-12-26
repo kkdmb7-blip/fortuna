@@ -77,41 +77,19 @@ export default async function handler(req, res) {
       const paidAmount = (payment.amount && (payment.amount.total || payment.amount.paid)) || 0;
       if (paidAmount !== pack.price) return res.status(402).json({ error: 'amount_mismatch', expected: pack.price, got: paidAmount });
 
-      // 중복 체크
-      const dupRes = await fetch(`${SB_URL}/rest/v1/orb_transactions?user_id=eq.${user_id}&description=ilike.*${encodeURIComponent(payment_id)}*&select=id&limit=1`, { headers: sbH });
-      const dupData = await dupRes.json();
-      if (Array.isArray(dupData) && dupData.length > 0) {
-        const balR = await fetch(`${SB_URL}/rest/v1/orb_balance?user_id=eq.${user_id}&select=balance`, { headers: sbH });
-        const b = await balR.json();
-        return res.status(200).json({ ok: true, duplicate: true, balance: (b && b[0] && b[0].balance) || 0 });
-      }
-
-      // 잔액 조회 + 갱신
-      const balRes = await fetch(`${SB_URL}/rest/v1/orb_balance?user_id=eq.${user_id}&select=balance,free_balance,paid_balance,total_charged,is_first_charge`, { headers: sbH });
-      const balData = await balRes.json();
-      const oldBal = (Array.isArray(balData) && balData[0]) || { balance: 0, free_balance: 0, paid_balance: 0, total_charged: 0, is_first_charge: true };
-      const isFirstChargeApplied = !!(pack.firstOnly && (oldBal.is_first_charge !== false));
-      const totalOrb = pack.orb + (isFirstChargeApplied ? (pack.bonus || 0) : 0);
-      const newBalance = (oldBal.balance || 0) + totalOrb;
-      const newPaid = (oldBal.paid_balance || 0) + totalOrb;
-      const newTotalCharged = (oldBal.total_charged || 0) + totalOrb;
-      const now = new Date().toISOString();
-
-      const upRes = await fetch(`${SB_URL}/rest/v1/orb_balance`, {
-        method: 'POST',
-        headers: { ...sbH, 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify({ user_id, balance: newBalance, free_balance: oldBal.free_balance || 0, paid_balance: newPaid, total_charged: newTotalCharged, is_first_charge: false, updated_at: now })
+      // 지급은 DB 함수 한 번으로 (2026-12-26): 같은 결제번호는 누가 불러도 한 번만, 동시에 와도 정확.
+      // 예전 방식(읽고 더해 upsert)은 이미 잔액 줄이 있는 손님에게 고유 칸 충돌로 실패했다.
+      const g = await fetch(`${SB_URL}/rest/v1/rpc/orb_charge`, {
+        method: 'POST', headers: sbH,
+        body: JSON.stringify({ p_user: user_id, p_orb: pack.orb, p_bonus: pack.firstOnly ? (pack.bonus || 0) : 0, p_payment: payment_id, p_pack: pack_id })
       });
-      if (!upRes.ok) {
-        const txt = await upRes.text();
-        return res.status(500).json({ error: 'upsert_failed', detail: txt.slice(0,200) });
+      const out = await g.json().catch(() => null);
+      if (!g.ok || !out || !out.ok) {
+        console.error('[charge] 지급 실패', g.status, JSON.stringify(out).slice(0, 300));
+        return res.status(500).json({ error: 'grant_failed' });
       }
-      await fetch(`${SB_URL}/rest/v1/orb_transactions`, {
-        method: 'POST',
-        headers: { ...sbH, 'Prefer': 'return=minimal' },
-        body: JSON.stringify({ user_id, type: 'charge', amount: totalOrb, description: (isFirstChargeApplied ? '첫충전 1+1 ' : '') + pack_id + ' imp:' + payment_id, balance_after: newBalance, created_at: now })
-      });
-      return res.status(200).json({ ok: true, total_orb: totalOrb, new_balance: newBalance });
+      if (out.duplicate) return res.status(200).json({ ok: true, duplicate: true, balance: out.balance, new_balance: out.balance, total_orb: pack.orb });
+      return res.status(200).json({ ok: true, total_orb: out.total_orb, new_balance: out.balance });
     } catch (e) {
       console.error('[save-profile charge] error:', e);
       return res.status(500).json({ error: 'server_error', detail: e.message });
@@ -151,15 +129,10 @@ export default async function handler(req, res) {
     await fetch(`${SB_URL}/rest/v1/subscriptions`, { method: 'POST', headers: { ...sbH, 'Prefer': 'return=minimal' }, body: JSON.stringify({ user_id, plan, billing_key, status: 'active', price: planInfo.price, orb_per_month: planInfo.orb, next_billing_at: nextBilling.toISOString(), created_at: Date.now() }) });
 
     try {
-      const orbR = await fetch(`${SB_URL}/rest/v1/orb_balance?user_id=eq.${encodeURIComponent(user_id)}&select=balance,free_balance,paid_balance`, { headers: sbH });
-      const orbData = await orbR.json();
-      const ex = Array.isArray(orbData) && orbData[0];
-      const newBalance = (ex ? ex.balance || 0 : 0) + planInfo.orb;
-      const newPaid    = (ex ? ex.paid_balance || 0 : 0) + planInfo.orb;
-      const newFree    = ex ? ex.free_balance || 0 : 0;
-      await fetch(`${SB_URL}/rest/v1/orb_balance`, { method: 'POST', headers: { ...sbH, 'Prefer': 'resolution=merge-duplicates' }, body: JSON.stringify({ user_id, balance: newBalance, free_balance: newFree, paid_balance: newPaid, updated_at: new Date().toISOString() }) });
-      await fetch(`${SB_URL}/rest/v1/orb_transactions`, { method: 'POST', headers: { ...sbH, 'Prefer': 'return=minimal' }, body: JSON.stringify({ user_id, type: 'subscription', amount: planInfo.orb, description: `구독 첫 결제 ${plan}`, balance_after: newBalance }) });
-      return res.status(200).json({ ok: true, orb: planInfo.orb, balance: newBalance });
+      const g = await fetch(`${SB_URL}/rest/v1/rpc/orb_grant`, { method: 'POST', headers: sbH, body: JSON.stringify({ p_user: user_id, p_free: 0, p_paid: planInfo.orb, p_type: 'subscription', p_desc: `구독 첫 결제 (${plan}) imp:${paymentId}`, p_key: 'pay:' + paymentId }) });
+      const out = await g.json().catch(() => null);
+      if (!g.ok || !out || !out.ok) throw new Error('지급 ' + g.status);
+      return res.status(200).json({ ok: true, orb: planInfo.orb, balance: out.balance });
     } catch (e) { return res.status(200).json({ ok: true, orb: planInfo.orb, warn: 'Orb 지급 오류: ' + e.message }); }
   }
 
