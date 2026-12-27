@@ -4,6 +4,7 @@
 import { owner } from '../lib/owner.js';
 import { buildRepeatGuard } from '../lib/repeat-guard.js';
 import { stripInternalLeak } from '../lib/leak-filter.js';
+import { buildDoneFacts } from '../lib/done-facts.js';
 
 const ANTHROPIC_KEY = process.env.ANTHROPIC_KEY;
 const OPENAI_KEY    = process.env.OPENAI_API_KEY;
@@ -571,6 +572,13 @@ export default async function handler(req, res) {
         if (guard) systemForAPI.push({ type: 'text', text: guard.trim() });
       } catch (e) {
         console.error('[repeat-guard] 건너뜀', e && e.message); // 이것 때문에 채팅이 멈추면 안 된다
+      }
+      // 손님이 끝났다고 한 일은 다시 진행 중으로 말하지 않게 (lib/done-facts.js, 2026-12-27)
+      try {
+        const done = buildDoneFacts(messages);
+        if (done) systemForAPI.push({ type: 'text', text: done.trim() });
+      } catch (e) {
+        console.error('[done-facts] 건너뜀', e && e.message);
       }
     }
     const messagesForAPI = trimmedMessages.map((m, idx) => {
