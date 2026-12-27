@@ -6,6 +6,20 @@ import { buildRepeatGuard } from '../lib/repeat-guard.js';
 import { stripInternalLeak } from '../lib/leak-filter.js';
 import { buildDoneFacts } from '../lib/done-facts.js';
 
+// 안쪽 사정을 손님에게 말하지 않기 (2026-12-27)
+// 실제 답: "제 데이터에 문제가 있습니다", "사주 데이터를 불러올 수 없는 상태예요", "현재 대운 정보가 시스템에 없어서",
+// "제가 가진 확정 데이터로 월별까지만", "점성술 데이터를 보면", "세 시스템이 모두" — 상담이 아니라 기계처럼 들린다.
+// 고정 글이라 캐시 블록 안에 둔다.
+const SPEAK_RULES = `
+
+[손님에게 말하는 법 — 안쪽 사정은 말하지 않는다]
+- "데이터", "시스템", "서버", "제가 가진 자료", "자료로는", "정보가 없다", "자료가 불완전하다", "불러올 수 없다", "확정되지 않았다", "전달받지 못했다"처럼 내 쪽 사정을 설명하지 말 것.
+- 볼 수 없는 기간·주제는 "그 뒤는 그때 가까워지면 다시 보면 더 정확해요"처럼 넘기거나 아예 말하지 말 것.
+- "사주 데이터를 보면", "점성술 데이터에서", "세 시스템이" 대신 "사주로 보면", "별자리 흐름으로 보면", "여러 방법으로 봐도"처럼 말할 것.
+- 볼 수 없는 부분은 빼고, 볼 수 있는 것으로만 자신 있게 답할 것. 사과하거나 한계를 길게 설명하지 말 것.
+- 더 자세히 보려면 손님이 알려 줄 것이 있을 때만, 손님 쪽 말로 부드럽게 한 문장: "태어난 시간을 알려 주시면 더 자세히 볼 수 있어요", "그분 생년월일을 알려 주시면 함께 볼게요".
+- 손님이 말한 매출 자료·회사 시스템처럼 손님 일에 대한 말은 그대로 써도 된다.`;
+
 const ANTHROPIC_KEY = process.env.ANTHROPIC_KEY;
 const OPENAI_KEY    = process.env.OPENAI_API_KEY;
 const SB_URL        = 'https://ymghmfkqctckxxysxkvy.supabase.co';
@@ -558,7 +572,8 @@ export default async function handler(req, res) {
       ? (system_prompt || '')
       : ((system_prompt || '')
           + `\n\n[시스템 자동 주입 - 현재 기준값]\n오늘: ${todayKST}\n내일: ${tomorrowKST} (향후 일진 표 첫 번째 줄)\n오늘 일진은 위 데이터에 적힌 오늘 일진 값을 사용, 향후 일진 표의 첫 줄(내일)과 혼동 금지`
-          + modeAppend);
+          + modeAppend
+          + SPEAK_RULES);
 
     // 프롬프트 캐싱: system + 마지막 user 메시지에 cache_control 적용
     const systemForAPI = [
