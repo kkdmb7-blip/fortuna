@@ -2,6 +2,7 @@
 // Vercel Serverless Function - Claude Haiku 채팅 중계 + RAG (지식DB + 규칙DB)
 
 import { owner } from '../lib/owner.js';
+import { buildRepeatGuard } from '../lib/repeat-guard.js';
 
 const ANTHROPIC_KEY = process.env.ANTHROPIC_KEY;
 const OPENAI_KEY    = process.env.OPENAI_API_KEY;
@@ -561,6 +562,12 @@ export default async function handler(req, res) {
     const systemForAPI = [
       { type: 'text', text: enrichedSystem, cache_control: { type: 'ephemeral' } }
     ];
+    // 앞선 답에서 이미 한 조언은 되풀이하지 않게 (lib/repeat-guard.js, 2026-12-27)
+    // 매번 바뀌는 글이라 캐시 블록 뒤에 따로 붙인다(앞 블록 캐시는 그대로 맞는다).
+    if (mode !== 'raw') {
+      const guard = buildRepeatGuard(messages);
+      if (guard) systemForAPI.push({ type: 'text', text: guard.trim() });
+    }
     const messagesForAPI = trimmedMessages.map((m, idx) => {
       if (idx === trimmedMessages.length - 1 && m.role === 'user' && typeof m.content === 'string' && m.content.length > 500) {
         return { role: m.role, content: [{ type: 'text', text: m.content, cache_control: { type: 'ephemeral' } }] };
