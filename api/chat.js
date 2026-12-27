@@ -565,8 +565,12 @@ export default async function handler(req, res) {
     // 앞선 답에서 이미 한 조언은 되풀이하지 않게 (lib/repeat-guard.js, 2026-12-27)
     // 매번 바뀌는 글이라 캐시 블록 뒤에 따로 붙인다(앞 블록 캐시는 그대로 맞는다).
     if (mode !== 'raw') {
-      const guard = buildRepeatGuard(messages);
-      if (guard) systemForAPI.push({ type: 'text', text: guard.trim() });
+      try {
+        const guard = buildRepeatGuard(messages);
+        if (guard) systemForAPI.push({ type: 'text', text: guard.trim() });
+      } catch (e) {
+        console.error('[repeat-guard] 건너뜀', e && e.message); // 이것 때문에 채팅이 멈추면 안 된다
+      }
     }
     const messagesForAPI = trimmedMessages.map((m, idx) => {
       if (idx === trimmedMessages.length - 1 && m.role === 'user' && typeof m.content === 'string' && m.content.length > 500) {
