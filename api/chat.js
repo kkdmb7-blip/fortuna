@@ -3,6 +3,7 @@
 
 import { owner } from '../lib/owner.js';
 import { buildRepeatGuard } from '../lib/repeat-guard.js';
+import { stripInternalLeak } from '../lib/leak-filter.js';
 
 const ANTHROPIC_KEY = process.env.ANTHROPIC_KEY;
 const OPENAI_KEY    = process.env.OPENAI_API_KEY;
@@ -613,7 +614,11 @@ export default async function handler(req, res) {
     }
 
     const claudeData = await claudeRes.json();
-    const reply = (claudeData.content || []).filter(b => b && b.type === 'text').map(b => b.text).join('') || '';
+    let reply = (claudeData.content || []).filter(b => b && b.type === 'text').map(b => b.text).join('') || '';
+    // 답 끝 "참고: 일주 기질, 용신… 데이터" 같은 안쪽 자료 이름은 손님에게 안 보이게 (lib/leak-filter.js, 2026-12-27)
+    if (mode !== 'raw') {
+      try { reply = stripInternalLeak(reply, { student: /학습자 모드 활성화/.test(system_prompt || '') }); } catch (e) { console.error('[leak-filter] 건너뜀', e && e.message); }
+    }
     const usage = claudeData.usage || null;
     if (usage) {
       console.log('[claude usage]', chatModel,
