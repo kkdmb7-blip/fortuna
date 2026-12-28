@@ -28,6 +28,17 @@
   ],
   "redirects": [
     {
+      "source": "/taste",
+      "destination": "https://kkdmb.picolab.kr/taste",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "src", "value": "taste_link" }],
+      "destination": "https://kkdmb.picolab.kr/taste",
+      "permanent": false
+    },
+    {
       "source": "/light.html",
       "destination": "https://picolab.kr/full-report.html",
       "permanent": false
