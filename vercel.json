@@ -34,8 +34,13 @@
     },
     {
       "source": "/",
-      "has": [{ "type": "query", "key": "src", "value": "taste_link" }],
-      "destination": "https://kkdmb.picolab.kr/taste",
+      "has": [{ "type": "header", "key": "referer", "value": "https://(www\\.)?picolab\\.kr/.*" }],
+      "destination": "https://picolab.kr/full-report.html",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "destination": "https://kkdmb.picolab.kr/taste?src=taste_link",
       "permanent": false
     },
     {
